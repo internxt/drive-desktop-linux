@@ -4,8 +4,6 @@ import { stopVirtualDriveOnce } from '../../backend/features/virtual-drive/servi
 import { stopMailBridge } from '../../backend/features/mail-bridge';
 import { stopAntivirus } from '../../backend/features/antivirus/stop-antivirus';
 
-import { stopMailBridge } from '../../backend/features/mail-bridge/services/mail-bridge.service';
-
 export function registerQuitHandler() {
   let isQuitting = false;
 
