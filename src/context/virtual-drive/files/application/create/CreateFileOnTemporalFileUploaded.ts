@@ -15,6 +15,8 @@ import { FileCreator } from './FileCreator';
 import { FileOverrider } from '../override/FileOverrider';
 import { DeleteTemporalFileIfUnchanged } from '../../../../storage/TemporalFiles/application/deletion/DeleteTemporalFileIfUnchanged';
 import { SyncFileMessenger } from '../../domain/SyncFileMessenger';
+import { readContentTimestampsFromPath } from '../../../../../shared/content-timestamps/read-content-timestamps-from-path';
+import type { ContentTimestamps } from '../../../../../shared/content-timestamps/content-timestamps-from-stats';
 
 @Service()
 export class CreateFileOnTemporalFileUploaded implements DomainEventSubscriber<TemporalFileUploadedDomainEvent> {
@@ -31,12 +33,22 @@ export class CreateFileOnTemporalFileUploaded implements DomainEventSubscriber<T
     return [TemporalFileUploadedDomainEvent];
   }
 
-  private async create(event: TemporalFileUploadedDomainEvent): Promise<void> {
-    const file = event.replaces
-      ? await this.fileOverrider.run(event.replaces, event.aggregateId, event.size)
-      : await this.creator.run(event.path, event.aggregateId, event.size);
+  private async resolveContentTimestamps(
+    contentFilePath: string | undefined,
+  ): Promise<Partial<ContentTimestamps> | undefined> {
+    if (!contentFilePath) {
+      return undefined;
+    }
 
-    unregisterRejectedUploadForSize({ path: event.path });
+    return readContentTimestampsFromPath({ absolutePath: contentFilePath });
+  }
+
+  private async create(event: TemporalFileUploadedDomainEvent): Promise<void> {
+    const contentTimestamps = await this.resolveContentTimestamps(event.contentFilePath);
+
+    const file = event.replaces
+      ? await this.fileOverrider.run(event.replaces, event.aggregateId, event.size, contentTimestamps)
+      : await this.creator.run(event.path, event.aggregateId, event.size, contentTimestamps);
 
     try {
       await this.deleteTemporalFileIfUnchanged.run(event.path, event.uploadedRevision);
