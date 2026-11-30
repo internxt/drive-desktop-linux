@@ -2,9 +2,11 @@ import { Environment } from '@internxt/inxt-js';
 import { Service } from 'diod';
 import { basename } from 'node:path';
 import { logger } from '@internxt/drive-desktop-core/build/backend';
-import { addMaxFileSizeRejection } from '../../../../../backend/features/user/file-size-limit/add-max-file-size-rejection';
 import { generateThumbnail } from '../../../../../backend/features/thumbnails/generate-thumbnail';
 import { uploadAndCreateThumbnail } from '../../../../../backend/features/thumbnails/upload-and-create-thumbnail';
+import { handleUploadFileSizeLimitExceeded } from '../../../../../backend/features/user/file-size-limit/handle-upload-file-size-limit-exceeded';
+import { preserveRejectedFileSizeTooBig } from '../../../../../backend/features/user/file-size-limit';
+import { unregisterRejectedUploadForSize } from '../../../../../backend/features/user/file-size-limit/unregister-rejected-upload-for-size';
 import { TemporalFileUploadedDomainEvent } from '../../../../storage/TemporalFiles/domain/upload/TemporalFileUploadedDomainEvent';
 import { DomainEventClass } from '../../../../shared/domain/DomainEvent';
 import { DomainEventSubscriber } from '../../../../shared/domain/DomainEventSubscriber';
@@ -12,7 +14,6 @@ import { DriveDesktopError } from '../../../../shared/domain/errors/DriveDesktop
 import { FileCreator } from './FileCreator';
 import { FileOverrider } from '../override/FileOverrider';
 import { DeleteTemporalFileIfUnchanged } from '../../../../storage/TemporalFiles/application/deletion/DeleteTemporalFileIfUnchanged';
-import { preserveRejectedFileSizeTooBig } from '../../../../../backend/features/user/file-size-limit';
 import { SyncFileMessenger } from '../../domain/SyncFileMessenger';
 import { readContentTimestampsFromPath } from '../../../../../shared/content-timestamps/read-content-timestamps-from-path';
 import type { ContentTimestamps } from '../../../../../shared/content-timestamps/content-timestamps-from-stats';
@@ -100,9 +101,10 @@ export class CreateFileOnTemporalFileUploaded implements DomainEventSubscriber<T
           return;
         }
 
-        addMaxFileSizeRejection({
+        handleUploadFileSizeLimitExceeded({
           path: event.path,
           fileSize: event.size,
+          kind: 'virtual-drive',
           blockUploadPath: false,
         });
         return;
