@@ -18,13 +18,13 @@ export const TranslationProvider: React.FC<TranslationProviderProps> = ({ childr
   const { t } = useTranslation();
   const { language } = getI18n();
 
-  const value = useMemo(() => {
-    function translate(key: string, keysToReplace?: Record<string, string | number>) {
-      return String(t(key, { ...keysToReplace }));
-    }
-
-    return { translate, language };
-  }, [t, language]);
+  const value = useMemo<LocalContextProps>(
+    () => ({
+      translate: (key, keysToReplace) => String(t(key, { ...keysToReplace })),
+      language,
+    }),
+    [t, language],
+  );
 
   return <LocalContext.Provider value={value}>{children}</LocalContext.Provider>;
 };

@@ -1,4 +1,4 @@
-import { User } from '../../../apps/main/types';
+import { UserDto } from '@internxt/drive-desktop-core/build/backend';
 import { AppStore } from './app-store.interface';
 import { DEFAULT_LANGUAGE } from '../../../apps/shared/Locale/Language';
 
@@ -8,7 +8,7 @@ export const defaults: AppStore = {
   newTokenEncrypted: false,
   mnemonic: '',
   mnemonicEncrypted: false,
-  userData: {} as User,
+  userData: {} as UserDto,
 
   // Sync / backup
   backupsEnabled: false,
@@ -38,6 +38,7 @@ export const defaults: AppStore = {
   // Drive
   availableUserProducts: undefined,
   maxUploadFileSizeInBytes: 0,
+  fileSizeLimitRevalidatedAt: 0,
 
   // Mail Bridge
   mailBridgeCredentials: '',
@@ -59,6 +60,7 @@ export const fieldsToSave: Array<keyof AppStore> = [
   'fileManagerExtensionVersion',
   'discoveredBackup',
   'maxUploadFileSizeInBytes',
+  'fileSizeLimitRevalidatedAt',
   'mailBridgeCredentials',
   'mailBridgeStartOnLogin',
 ];
