@@ -18,7 +18,15 @@ export const TranslationProvider: React.FC<TranslationProviderProps> = ({ childr
   const { t } = useTranslation();
   const { language } = getI18n();
 
-  const value = useMemo(() => ({ translate: t, language }), [t, language]);
+  const value = useMemo(
+    () => ({
+      // i18next 27 types `t` with overloads that reject an `undefined` options argument.
+      translate: (key: string, keysToReplace?: Record<string, string | number>) =>
+        keysToReplace ? t(key, keysToReplace) : t(key),
+      language,
+    }),
+    [t, language],
+  );
 
   return <LocalContext.Provider value={value}>{children}</LocalContext.Provider>;
 };
