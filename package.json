@@ -59,15 +59,12 @@
         "beforeBuild": "./beforeBuild.js",
         "appId": "com.internxt.drive",
         "asar": true,
+        "buildDependenciesFromSource": true,
         "asarUnpack": [
-            "**/*.{node,dll}",
-            "**/node_modules/better-sqlite3/**",
-            "**/node_modules/bindings/**",
-            "**/node_modules/sharp/**"
+            "**/*.{node,dll}"
         ],
         "files": [
             "dist",
-            "node_modules",
             "package.json"
         ],
         "protocols": [
@@ -111,28 +108,7 @@
             "./assets/**",
             "./clamAV/**",
             "./src/apps/nautilus-extension/internxt-virtual-drive.py",
-            "./dist/fuse-daemon",
-            {
-                "from": "./node_modules/better-sqlite3",
-                "to": "node_modules/better-sqlite3",
-                "filter": [
-                    "**/*"
-                ]
-            },
-            {
-                "from": "./node_modules/bindings",
-                "to": "node_modules/bindings",
-                "filter": [
-                    "**/*"
-                ]
-            },
-            {
-                "from": "./node_modules/file-uri-to-path",
-                "to": "node_modules/file-uri-to-path",
-                "filter": [
-                    "**/*"
-                ]
-            }
+            "./dist/fuse-daemon"
         ]
     },
     "devDependencies": {
@@ -166,7 +142,6 @@
         "@types/sql.js": "^1.4.9",
         "@types/terser-webpack-plugin": "^5.0.4",
         "@types/uuid": "^11.0.0",
-        "@types/better-sqlite3": "^9.6.0",
         "@typescript-eslint/eslint-plugin": "^6.0.0",
         "@typescript-eslint/parser": "^6.0.0",
         "@vitejs/plugin-react": "^6.0.2",
@@ -199,7 +174,7 @@
         "framer-motion": "^5.6.0",
         "html-webpack-plugin": "^5.5.0",
         "husky": "^7.0.4",
-        "i18next": "^22.4.13",
+        "i18next": "^27.2.6",
         "identity-obj-proxy": "^3.0.0",
         "jsdom": "^26.1.0",
         "jsonwebtoken": "^9.0.2",
@@ -244,7 +219,7 @@
         "webpack-merge": "^5.8.0"
     },
     "dependencies": {
-        "@internxt/drive-desktop-core": "file:packages/core/internxt-drive-desktop-core-1.7.3.tgz",
+        "@internxt/drive-desktop-core": "file:packages/core/internxt-drive-desktop-core-1.7.6.tgz",
         "@internxt/inxt-js": "^3.3.1",
         "@internxt/scan": "^1.0.7",
         "@internxt/sdk": "1.17.4",

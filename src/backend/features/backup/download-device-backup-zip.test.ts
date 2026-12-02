@@ -1,9 +1,10 @@
+import { DriveItemStatus } from '@internxt/drive-desktop-core/build/backend';
 import * as fetchFolderModule from '../../../infra/drive-server/services/folder/services/fetch-folder';
 import * as getCredentialsModule from '../../../apps/main/auth/get-credentials';
 import * as downloadModule from '../download/download-folder-as-zip';
 import { call, partialSpyOn } from '../../../../tests/vitest/utils.helper';
 import { downloadDeviceBackupZip } from './download-device-backup-zip';
-import { User } from '../../../apps/main/types';
+import { UserDto } from '@internxt/drive-desktop-core/build/backend';
 
 describe('download-device-backup-zip', () => {
   const fetchFolderMock = partialSpyOn(fetchFolderModule, 'fetchFolder');
@@ -12,13 +13,13 @@ describe('download-device-backup-zip', () => {
 
   const updateProgress = vi.fn();
   const abortController = new AbortController();
-  const user = { bridgeUser: 'bridge-user', userId: 'user-id' } as unknown as User;
+  const user = { bridgeUser: 'bridge-user', userId: 'user-id' } as unknown as UserDto;
 
   const device = {
     uuid: 'device-uuid',
     name: 'Laptop',
     bucket: 'bucket',
-    removed: false,
+    status: DriveItemStatus.EXISTS,
     hasBackups: true,
   };
 

@@ -1,5 +1,4 @@
-import { User } from '../../../apps/main/types';
-import { UserAvailableProducts } from '@internxt/drive-desktop-core/build/backend';
+import { UserAvailableProducts, UserDto } from '@internxt/drive-desktop-core/build/backend';
 import { Language } from '../../../apps/shared/Locale/Language';
 import { ConfigTheme } from '../../../apps/shared/types/Theme';
 
@@ -20,6 +19,7 @@ export type SavedConfig = {
   fileManagerExtensionVersion: number;
   discoveredBackup: number;
   maxUploadFileSizeInBytes: number;
+  fileSizeLimitRevalidatedAt: number;
   availableUserProducts?: UserAvailableProducts;
   mailBridgeCredentials: string;
   mailBridgeStartOnLogin: boolean;
@@ -31,7 +31,7 @@ export type AppStore = {
   newTokenEncrypted: boolean;
   mnemonic: string;
   mnemonicEncrypted: boolean;
-  userData: User;
+  userData: UserDto;
 
   // Sync / backup
   backupsEnabled: boolean;
@@ -62,6 +62,7 @@ export type AppStore = {
   // Drive
   availableUserProducts?: UserAvailableProducts;
   maxUploadFileSizeInBytes: number;
+  fileSizeLimitRevalidatedAt: number;
 
   // Mail Bridge
   mailBridgeCredentials: string;
