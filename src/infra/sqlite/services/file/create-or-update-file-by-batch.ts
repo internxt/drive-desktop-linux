@@ -5,6 +5,7 @@ import { SqliteError } from '../common/sqlite-error';
 import { RemoteSyncedFile } from 'src/apps/main/remote-sync/helpers';
 
 const BATCH_SIZE = 500;
+const CONFLICT_COLUMN = 'uuid';
 
 type Props = {
   files: RemoteSyncedFile[];
@@ -13,13 +14,9 @@ type Props = {
 /**
  * Upserts remote files into `drive_file` in chunks of {@link BATCH_SIZE}.
  *
- * Copies of `files` are passed to TypeORM so the caller's objects are never mutated. After an upsert, TypeORM
- * re-reads columns that have a default (`type`) and writes them back onto the entities it received, matching
- * by position. SQLite does not return those rows in input order, so without the copies the caller's files
- * would end up with another file's `uuid` and `type` (wrong extension in the virtual drive, and actions
- * targeting the wrong remote file). The database rows themselves are always correct.
- *
- * @see create-or-update-file-by-batch.integration.test.ts
+ * Uses `updateEntity(false)` so TypeORM never writes back onto the files we pass in. By default it re-reads
+ * `uuid`/`type` after the upsert and assigns them by position, and SQLite may return those rows in another
+ * order, which gave files another file's uuid and extension. See docs/0003-upsert-without-entity-update.md.
  */
 export async function createOrUpdateFileByBatch({ files }: Props) {
   if (files.length === 0) return { data: [] };
@@ -28,11 +25,13 @@ export async function createOrUpdateFileByBatch({ files }: Props) {
     for (let i = 0; i < files.length; i += BATCH_SIZE) {
       const chunk = files.slice(i, i + BATCH_SIZE);
 
-      // The shallow copy is on purpose: without it, TypeORM merges the results back onto our files by position after
-      // the upsert, and SQLite may return those rows in another order. Passing copies prevents this.
-      const copiesForTypeOrm = chunk.map((file) => ({ ...file }));
-
-      await fileRepository.upsert(copiesForTypeOrm, { conflictPaths: ['uuid'] });
+      await fileRepository
+        .createQueryBuilder()
+        .insert()
+        .values(chunk)
+        .orUpdate(columnsToUpdate(chunk), [CONFLICT_COLUMN])
+        .updateEntity(false)
+        .execute();
     }
 
     return { data: files.map((data) => parseData({ data })) };
@@ -45,4 +44,17 @@ export async function createOrUpdateFileByBatch({ files }: Props) {
 
     return { error: new SqliteError('UNKNOWN', error) };
   }
+}
+
+/**
+ * Columns to overwrite when the file already exists.
+ * Derived from the entity with the same rule as `Repository.upsert()`.
+ * This way new `DriveFile` columns are included without maintaining a list by hand.
+ */
+function columnsToUpdate(chunk: RemoteSyncedFile[]) {
+  return fileRepository.metadata.columns
+    .filter((column) => column.databaseName !== CONFLICT_COLUMN)
+    .filter((column) => column.isUpdate !== false && !column.generatedType)
+    .filter((column) => chunk.some((file) => column.getEntityValue(file) !== undefined))
+    .map((column) => column.databaseName);
 }

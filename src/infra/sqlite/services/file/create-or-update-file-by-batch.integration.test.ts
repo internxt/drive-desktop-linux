@@ -53,8 +53,8 @@ describe('create-or-update-file-by-batch (real SQLite)', () => {
   }
 
   it('documents the TypeORM behaviour this service guards against: raw upsert rewrites caller entities', async () => {
-    // If this starts failing after a TypeORM upgrade, the upstream bug was fixed. The defensive copy in
-    // createOrUpdateFileByBatch can then be reconsidered, but the tests below must keep passing either way.
+    // Why createOrUpdateFileByBatch uses updateEntity(false) instead of Repository.upsert(). If this starts failing
+    // after a TypeORM upgrade, the upstream bug was fixed; the tests below must keep passing either way.
     const entities = unsortedFiles();
 
     await fileRepository.upsert(entities, { conflictPaths: ['uuid'] });
@@ -64,6 +64,33 @@ describe('create-or-update-file-by-batch (real SQLite)', () => {
       'b:photo.docx',
       'c:notes.pdf',
     ]);
+  });
+
+  it('overwrites every column of an existing file', async () => {
+    // Guards the derived update column list: a DriveFile column missing from it would silently keep stale data.
+    const original = remoteFile({ uuid: 'a0000000-0000-4000-8000-000000000000', plainName: 'old', type: 'txt' });
+    await createOrUpdateFileByBatch({ files: [original] });
+    const updated = {
+      ...original,
+      plainName: 'new',
+      type: 'pdf',
+      fileId: 'new-contents-id',
+      size: 2048,
+      bucket: 'new-bucket',
+      folderUuid: 'new-folder-uuid',
+      userId: 2,
+      modificationTime: '2026-02-02T00:00:00.000Z',
+      createdAt: '2026-02-02T00:00:00.000Z',
+      updatedAt: '2026-02-02T00:00:00.000Z',
+      status: DriveItemStatus.TRASHED,
+    };
+
+    await createOrUpdateFileByBatch({ files: [updated] });
+
+    const rows = await AppDataSource.query('SELECT * FROM drive_file');
+    expect(rows).toStrictEqual([updated]);
+    const entityColumns = fileRepository.metadata.columns.map((column) => column.propertyName).sort();
+    expect(Object.keys(updated).sort()).toStrictEqual(entityColumns);
   });
 
   it.each([
