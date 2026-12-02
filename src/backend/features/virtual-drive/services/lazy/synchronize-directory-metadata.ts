@@ -28,6 +28,12 @@ type WriteFetchedDirectoryProps = Props & {
   remoteFiles: RemoteSyncedFile[];
 };
 
+/**
+ * Persists a fetched folder listing to SQLite and the in-memory repositories.
+ *
+ * Virtual-drive files are built from `remoteFiles` before the SQLite upsert so the listing does not depend on
+ * those objects staying untouched (see `createOrUpdateFileByBatch`).
+ */
 async function writeFetchedDirectory({
   folder,
   folderRepository,
@@ -45,6 +51,10 @@ async function writeFetchedDirectory({
     if (folderPersistence.error) {
       return recordSynchronizationFailure({ folder, error: folderPersistence.error, localMutationStarted });
     }
+
+    const localFiles = remoteFiles.map((remoteFile) => {
+      return createFileFromServerFile(remoteFile, path.posix.join(folder.path, fileName(remoteFile)));
+    });
 
     const filePersistence = await createOrUpdateFileByBatch({ files: remoteFiles });
     if (filePersistence.error) {
@@ -64,9 +74,6 @@ async function writeFetchedDirectory({
 
     const localFolders = remoteFolders.map((remoteFolder) => {
       return createFolderFromServerFolder(remoteFolder, path.posix.join(folder.path, remoteFolder.plainName));
-    });
-    const localFiles = remoteFiles.map((remoteFile) => {
-      return createFileFromServerFile(remoteFile, path.posix.join(folder.path, fileName(remoteFile)));
     });
 
     await Promise.all([
