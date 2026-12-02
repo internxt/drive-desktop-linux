@@ -46,6 +46,7 @@ We do not need the values TypeORM would write back. They are the same values we 
 
 - Our objects are never modified by the upsert, so the bug cannot happen.
 - One query less per batch (the re-read is gone).
-- `Repository.upsert()` does not support `updateEntity(false)`, so we build the update column list ourselves. `columnsToUpdate` derives it from the `DriveFile` metadata with the same rule `upsert()` uses, so new columns are included automatically. A test checks that every column of an existing row gets overwritten.
+- `Repository.upsert()` does not support `updateEntity(false)`, so we build the update column list ourselves. The shared helper `upsertWithoutEntityUpdate` (`src/infra/sqlite/services/common`) derives it from the entity metadata with the same rule `upsert()` uses, so new columns are included automatically. Tests check that every column of an existing row gets overwritten.
 - Integration tests against real SQLite (`create-or-update-file-by-batch.integration.test.ts`, `synchronize-directory-metadata.integration.test.ts`) fail if the objects are mutated again.
-- Any other batch `upsert`/`save`/`insert` on an entity with a column default or a generated column has the same problem. It should use `updateEntity(false)` too, or not read the passed objects afterwards.
+- Folders use the same helper. `DriveFolder` has no column defaults today, so it was not affected, but adding one would bring the bug back with a plain `upsert()`.
+- Any new batch upsert should use `upsertWithoutEntityUpdate`.
