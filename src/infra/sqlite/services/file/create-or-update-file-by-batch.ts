@@ -15,8 +15,8 @@ type Props = {
  * Upserts remote files into `drive_file` in chunks of {@link BATCH_SIZE}.
  *
  * Uses {@link upsertWithoutEntityUpdate} so TypeORM never writes back onto the files we pass in. A plain
- * `upsert()` re-reads `uuid`/`type` and assigns them by position, which gave files another file's uuid and
- * extension. See docs/0003-upsert-without-entity-update.md.
+ * `upsert()` re-reads `uuid`/`type` and assigns them by position, and SQLite may return those rows in another
+ * order. See docs/0003-upsert-without-entity-update.md.
  */
 export async function createOrUpdateFileByBatch({ files }: Props) {
   if (files.length === 0) return { data: [] };
