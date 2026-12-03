@@ -1,5 +1,4 @@
-import { FolderTree } from '@internxt/sdk/dist/drive/storage/types';
-import { BackupFolderTreeSnapshot } from './types/BackupFolderTreeSnapshot';
+import { BackupFolderTree, BackupFolderTreeSnapshot } from './types/BackupFolderTreeSnapshot';
 
 type NodeSnapshot = {
   folderUuid: string;
@@ -8,17 +7,12 @@ type NodeSnapshot = {
   size: number;
 };
 
-type SnapshotProps = {
-  node: FolderTree;
-  decryptFileName: (name: string, legacyEncryptionFolderId: number) => string;
-};
-
-function snapshotNode({ node, decryptFileName }: SnapshotProps): NodeSnapshot {
+function snapshotNode({ node }: { node: BackupFolderTree }): NodeSnapshot {
   const fileNames: Record<string, string> = {};
   let size = 0;
 
   for (const file of node.files) {
-    fileNames[file.uuid] = decryptFileName(file.name, file.folderId);
+    fileNames[file.uuid] = file.plainName;
     size += Number(file.size);
   }
 
@@ -26,11 +20,10 @@ function snapshotNode({ node, decryptFileName }: SnapshotProps): NodeSnapshot {
 }
 
 type Props = {
-  tree: FolderTree;
-  decryptFileName: (name: string, legacyEncryptionFolderId: number) => string;
+  tree: BackupFolderTree;
 };
 
-export function buildBackupFolderTreeSnapshot({ tree, decryptFileName }: Props): BackupFolderTreeSnapshot {
+export function buildBackupFolderTreeSnapshot({ tree }: Props): BackupFolderTreeSnapshot {
   let size = 0;
   const folderDecryptedNames: Record<string, string> = {};
   const fileDecryptedNames: Record<string, string> = {};
@@ -39,7 +32,7 @@ export function buildBackupFolderTreeSnapshot({ tree, decryptFileName }: Props):
 
   while (stack.length > 0) {
     const currentNode = stack.pop()!;
-    const { folderUuid, folderName, fileNames, size: nodeSize } = snapshotNode({ node: currentNode, decryptFileName });
+    const { folderUuid, folderName, fileNames, size: nodeSize } = snapshotNode({ node: currentNode });
 
     folderDecryptedNames[folderUuid] = folderName;
     Object.assign(fileDecryptedNames, fileNames);

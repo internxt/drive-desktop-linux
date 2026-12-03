@@ -1,25 +1,22 @@
 import { buildBackupFolderTreeSnapshot } from './build-backup-folder-tree-snapshot';
 
 describe('build-backup-folder-tree-snapshot', () => {
-  it('should accumulate all file sizes and decrypted names across tree', () => {
-    const decryptFileName = vi.fn((name: string) => `dec:${name}`);
+  it('should accumulate all file sizes and names across tree', () => {
     const tree = {
-      id: 1,
       uuid: 'folder-root-uuid',
       plainName: 'root',
-      files: [{ id: 101, uuid: 'file-f1-uuid', name: 'f1', folderId: 1, size: '2' }],
+      files: [{ uuid: 'file-f1-uuid', plainName: 'f1', type: 'txt', size: '2', bucket: 'bucket', fileId: 'id-1' }],
       children: [
         {
-          id: 2,
           uuid: 'folder-child-uuid',
           plainName: 'child',
-          files: [{ id: 102, uuid: 'file-f2-uuid', name: 'f2', folderId: 2, size: '3' }],
+          files: [{ uuid: 'file-f2-uuid', plainName: 'f2', type: 'txt', size: '3', bucket: 'bucket', fileId: 'id-2' }],
           children: [],
         },
       ],
     };
 
-    const result = buildBackupFolderTreeSnapshot({ tree: tree as never, decryptFileName });
+    const result = buildBackupFolderTreeSnapshot({ tree });
 
     expect(result.size).toBe(5);
     expect(result.folderDecryptedNames).toStrictEqual({
@@ -27,9 +24,8 @@ describe('build-backup-folder-tree-snapshot', () => {
       'folder-child-uuid': 'child',
     });
     expect(result.fileDecryptedNames).toStrictEqual({
-      'file-f1-uuid': 'dec:f1',
-      'file-f2-uuid': 'dec:f2',
+      'file-f1-uuid': 'f1',
+      'file-f2-uuid': 'f2',
     });
-    expect(decryptFileName).toBeCalledTimes(2);
   });
 });

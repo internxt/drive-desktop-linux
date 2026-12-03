@@ -1,5 +1,4 @@
-import { aes } from '@internxt/lib';
-import { fetchFolderTreeByUuid } from '../../../infra/drive-server/services/folder/services/fetch-folder-tree-by-uuid';
+import { fetchBackupFolderTree } from './fetch-backup-folder-tree';
 import { buildBackupFolderTreeSnapshot } from './build-backup-folder-tree-snapshot';
 import { BackupFolderTreeSnapshot } from './types/BackupFolderTreeSnapshot';
 import { Result } from '../../../context/shared/domain/Result';
@@ -11,18 +10,11 @@ type Props = {
 export async function getBackupFolderTreeSnapshot({
   folderUuid,
 }: Props): Promise<Result<BackupFolderTreeSnapshot, Error>> {
-  const { data, error } = await fetchFolderTreeByUuid({ uuid: folderUuid });
+  const { data: tree, error } = await fetchBackupFolderTree({ rootFolderUuid: folderUuid });
 
   if (error) {
-    return { error: new Error('Unsuccesful request to fetch folder tree') };
+    return { error: new Error('Unsuccesful request to fetch folder tree', { cause: error }) };
   }
 
-  const { tree } = data;
-  const backupFolderTreeSnapshot = buildBackupFolderTreeSnapshot({
-    tree,
-    decryptFileName: (name, legacyEncryptionFolderId) =>
-      aes.decrypt(name, `${process.env.NEW_CRYPTO_KEY}-${legacyEncryptionFolderId}`),
-  });
-
-  return { data: backupFolderTreeSnapshot };
+  return { data: buildBackupFolderTreeSnapshot({ tree }) };
 }
