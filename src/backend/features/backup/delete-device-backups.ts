@@ -2,7 +2,7 @@ import { logger } from '@internxt/drive-desktop-core/build/backend';
 import type { Device } from './types/Device';
 import { DeviceModule } from '../device/device.module';
 import { addFolderToTrash } from '../../../infra/drive-server/services/folder/services/add-folder-to-trash';
-import { getBackupFolderTreeSnapshot } from './get-backup-folder-tree-snapshot';
+import { fetchFolder } from '../../../infra/drive-server/services/folder/services/fetch-folder';
 import { deleteBackup } from './delete-backup';
 
 type Props = {
@@ -18,14 +18,13 @@ export async function deleteDeviceBackups({ device, isCurrent }: Props) {
   const backupDeletionPromises = backups.map((backup) => deleteBackup({ backup, isCurrent }));
   await Promise.all(backupDeletionPromises);
 
-  const { error, data } = await getBackupFolderTreeSnapshot({ folderUuid: device.uuid });
+  const { error, data: deviceFolder } = await fetchFolder(device.uuid);
   if (error) {
-    logger.error({ tag: 'BACKUPS', msg: 'Error fetching backup folder tree snapshot', error });
+    logger.error({ tag: 'BACKUPS', msg: 'Error fetching device folder content', error });
     return;
   }
 
-  const { tree } = data;
-  const foldersToDelete = tree.children.filter(
+  const foldersToDelete = deviceFolder.children.filter(
     (folder) => !backups.some((backup) => backup.folderUuid === folder.uuid),
   );
   const folderDeletionPromises = foldersToDelete.map(async (folder) => {
