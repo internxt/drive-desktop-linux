@@ -4,8 +4,7 @@ import { PathLike } from 'node:fs';
 import { mkdtemp, open, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { getBackupFolderTreeSnapshot } from '../backup/get-backup-folder-tree-snapshot';
-import { FolderTree } from '@internxt/sdk/dist/drive/storage/types';
+import { getBackupFolderTreeSnapshot, BackupFolderTree } from '../backup/remote-tree';
 import { logger } from '@internxt/drive-desktop-core/build/backend';
 import { convertToWritableStream, createEmptyReadableStream, isEmptyBackupFileWithoutFileId } from './stream';
 import { addBackupFileToZip } from './download-backup-file';
@@ -43,7 +42,7 @@ export async function downloadFolderAsZip(
   const { tree, folderDecryptedNames, fileDecryptedNames, size } = data;
   tree.plainName = deviceName;
   folderDecryptedNames[tree.uuid] = deviceName;
-  const pendingFolders: { path: string; data: FolderTree }[] = [{ path: '', data: tree }];
+  const pendingFolders: { path: string; data: BackupFolderTree }[] = [{ path: '', data: tree }];
   const tempFolderPath = await mkdtemp(join(tmpdir(), 'internxt-backup-download-'));
   const inFlightDownloadedBytesByFileId = new Map<string, number>();
   let zippedBytes = 0;
@@ -75,7 +74,7 @@ export async function downloadFolderAsZip(
     while (pendingFolders.length > 0 && !abortController?.signal.aborted) {
       const currentFolder = pendingFolders.shift() as {
         path: string;
-        data: FolderTree;
+        data: BackupFolderTree;
       };
       const folderPath =
         currentFolder.path + (currentFolder.path === '' ? '' : '/') + folderDecryptedNames[currentFolder.data.uuid];

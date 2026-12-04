@@ -81,7 +81,7 @@ vi.mock('@internxt/lib', () => {
   };
 });
 
-vi.mock('../backup/get-backup-folder-tree-snapshot', () => {
+vi.mock('../backup/remote-tree', () => {
   return {
     getBackupFolderTreeSnapshot: getBackupFolderTreeSnapshotMock,
   };
