@@ -5,7 +5,7 @@ import { mkdtemp, open, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { getBackupFolderTreeSnapshot } from '../backup/get-backup-folder-tree-snapshot';
-import { BackupFolderTree } from '../backup/types/BackupFolderTree';
+import { BackupFolderTree } from '../backup/types';
 import { logger } from '@internxt/drive-desktop-core/build/backend';
 import { convertToWritableStream, createEmptyReadableStream, isEmptyBackupFileWithoutFileId } from './stream';
 import { addBackupFileToZip } from './download-backup-file';

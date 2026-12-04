@@ -1,7 +1,7 @@
 import { fetchFolderFilesPage } from '../../../infra/drive-server/services/folder/services/fetch-folder-files-page';
 import { fetchFolderSubfoldersPage } from '../../../infra/drive-server/services/folder/services/fetch-folder-subfolders-page';
 import { Result } from '@internxt/drive-desktop-core/build/common/result';
-import { BackupFolderTree, BackupFolderTreeFile } from './types/BackupFolderTree';
+import { BackupFolderTree, BackupFolderTreeFile } from './types';
 
 const FOLDERS_FETCHED_IN_PARALLEL = 10;
 

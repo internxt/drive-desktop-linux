@@ -1,6 +1,6 @@
 import { fetchBackupFolderTree } from './fetch-backup-folder-tree';
 import { buildBackupFolderTreeSnapshot } from './build-backup-folder-tree-snapshot';
-import { BackupFolderTreeSnapshot } from './types/BackupFolderTreeSnapshot';
+import { BackupFolderTreeSnapshot } from './types';
 import { Result } from '../../../context/shared/domain/Result';
 
 type Props = {
