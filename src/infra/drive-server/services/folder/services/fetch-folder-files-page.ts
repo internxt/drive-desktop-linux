@@ -1,7 +1,7 @@
 import { driveServerClient } from '../../../client/drive-server.client.instance';
 import { DriveServerError } from '../../../drive-server.error';
-import { Result } from '../../../../../context/shared/domain/Result';
-import { components } from '../../../../schemas';
+import { Result } from '@internxt/drive-desktop-core/build/common/result';
+import type { components } from '@internxt/drive-desktop-core/build/backend';
 
 type FilesPage = components['schemas']['GetFolderContentFilesV2ResponseDto'];
 
@@ -16,7 +16,7 @@ export async function fetchFolderFilesPage({ uuid, cursor }: Props): Promise<Res
     query: { limit: 1000, order: 'ASC', cursor },
   });
 
-  if (error) return { error };
+  if (error) return Result.err(error);
 
-  return { data };
+  return Result.ok(data);
 }

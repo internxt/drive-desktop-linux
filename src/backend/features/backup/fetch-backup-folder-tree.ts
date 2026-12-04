@@ -1,17 +1,17 @@
 import { fetchFolderFilesPage } from '../../../infra/drive-server/services/folder/services/fetch-folder-files-page';
 import { fetchFolderSubfoldersPage } from '../../../infra/drive-server/services/folder/services/fetch-folder-subfolders-page';
-import { Result } from '../../../context/shared/domain/Result';
-import { BackupFolderTree } from './types/BackupFolderTreeSnapshot';
+import { Result } from '@internxt/drive-desktop-core/build/common/result';
+import { BackupFolderTree, BackupFolderTreeFile } from './types/BackupFolderTree';
 
 const FOLDERS_FETCHED_IN_PARALLEL = 10;
 
-async function fetchAllFiles(uuid: string): Promise<Result<BackupFolderTree['files'], Error>> {
-  const files: BackupFolderTree['files'] = [];
+async function fetchAllFiles(uuid: string): Promise<Result<BackupFolderTreeFile[], Error>> {
+  const files: BackupFolderTreeFile[] = [];
   let cursor: string | undefined;
 
   do {
     const { data, error } = await fetchFolderFilesPage({ uuid, cursor });
-    if (error) return { error };
+    if (error) return Result.err(error);
 
     for (const { uuid, plainName, type, size, bucket, fileId } of data.files) {
       files.push({ uuid, plainName, type, size, bucket, fileId });
@@ -19,7 +19,7 @@ async function fetchAllFiles(uuid: string): Promise<Result<BackupFolderTree['fil
     cursor = data.nextCursor ?? undefined;
   } while (cursor);
 
-  return { data: files };
+  return Result.ok(files);
 }
 
 async function fetchAllSubfolders(uuid: string): Promise<Result<BackupFolderTree[], Error>> {
@@ -28,7 +28,7 @@ async function fetchAllSubfolders(uuid: string): Promise<Result<BackupFolderTree
 
   do {
     const { data, error } = await fetchFolderSubfoldersPage({ uuid, cursor });
-    if (error) return { error };
+    if (error) return Result.err(error);
 
     for (const { uuid, plainName } of data.folders) {
       subfolders.push({ uuid, plainName, files: [], children: [] });
@@ -36,17 +36,17 @@ async function fetchAllSubfolders(uuid: string): Promise<Result<BackupFolderTree
     cursor = data.nextCursor ?? undefined;
   } while (cursor);
 
-  return { data: subfolders };
+  return Result.ok(subfolders);
 }
 
 async function fillFolderContent(folder: BackupFolderTree): Promise<Result<void, Error>> {
   const [files, subfolders] = await Promise.all([fetchAllFiles(folder.uuid), fetchAllSubfolders(folder.uuid)]);
-  if (files.error) return { error: files.error };
-  if (subfolders.error) return { error: subfolders.error };
+  if (files.error) return Result.err(files.error);
+  if (subfolders.error) return Result.err(subfolders.error);
 
   folder.files = files.data;
   folder.children = subfolders.data;
-  return { data: undefined };
+  return Result.ok(undefined);
 }
 
 type Props = {
@@ -66,11 +66,11 @@ export async function fetchBackupFolderTree({ rootFolderUuid }: Props): Promise<
       const batch = level.slice(i, i + FOLDERS_FETCHED_IN_PARALLEL);
       const results = await Promise.all(batch.map(fillFolderContent));
       const failed = results.find((result) => result.error);
-      if (failed?.error) return { error: failed.error };
+      if (failed?.error) return Result.err(failed.error);
     }
 
     level = level.flatMap((folder) => folder.children);
   }
 
-  return { data: root };
+  return Result.ok(root);
 }

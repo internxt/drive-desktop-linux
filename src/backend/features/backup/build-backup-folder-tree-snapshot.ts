@@ -1,4 +1,5 @@
-import { BackupFolderTree, BackupFolderTreeSnapshot } from './types/BackupFolderTreeSnapshot';
+import { BackupFolderTree } from './types/BackupFolderTree';
+import { BackupFolderTreeSnapshot } from './types/BackupFolderTreeSnapshot';
 
 type NodeSnapshot = {
   folderUuid: string;
