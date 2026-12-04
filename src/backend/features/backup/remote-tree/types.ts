@@ -11,6 +11,8 @@ export type BackupFolderTree = {
   children: BackupFolderTree[];
 };
 
+export type BackupSubfolder = Pick<BackupFolderTree, 'uuid' | 'plainName'>;
+
 export type BackupFolderTreeSnapshot = {
   tree: BackupFolderTree;
   folderDecryptedNames: Record<string, string>;

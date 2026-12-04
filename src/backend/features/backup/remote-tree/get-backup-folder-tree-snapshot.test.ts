@@ -1,5 +1,5 @@
 import * as fetchBackupFolderTreeModule from './fetch-backup-folder-tree';
-import { call, partialSpyOn } from '../../../../tests/vitest/utils.helper';
+import { call, partialSpyOn } from '../../../../../tests/vitest/utils.helper';
 import { getBackupFolderTreeSnapshot } from './get-backup-folder-tree-snapshot';
 
 describe('get-backup-folder-tree-snapshot', () => {

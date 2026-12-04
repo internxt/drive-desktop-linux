@@ -1,7 +1,7 @@
+import { Result } from '@internxt/drive-desktop-core/build/common/result';
 import { fetchBackupFolderTree } from './fetch-backup-folder-tree';
 import { buildBackupFolderTreeSnapshot } from './build-backup-folder-tree-snapshot';
 import { BackupFolderTreeSnapshot } from './types';
-import { Result } from '../../../context/shared/domain/Result';
 
 type Props = {
   folderUuid: string;
@@ -13,8 +13,8 @@ export async function getBackupFolderTreeSnapshot({
   const { data: tree, error } = await fetchBackupFolderTree({ rootFolderUuid: folderUuid });
 
   if (error) {
-    return { error: new Error('Unsuccesful request to fetch folder tree', { cause: error }) };
+    return Result.err(new Error('Unsuccesful request to fetch folder tree', { cause: error }));
   }
 
-  return { data: buildBackupFolderTreeSnapshot({ tree }) };
+  return Result.ok(buildBackupFolderTreeSnapshot({ tree }));
 }
