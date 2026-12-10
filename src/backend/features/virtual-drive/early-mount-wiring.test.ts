@@ -1,6 +1,6 @@
 import eventBus from '../../../apps/main/event-bus';
 import * as virtualDriveServiceModule from './services/drive-folder/virtual-drive.service';
-import { remoteSyncManager } from '../../../apps/main/remote-sync/service';
+import * as remoteSyncServiceModule from '../../../apps/main/remote-sync/service';
 import * as remoteSyncFeatureModule from '../remote-sync';
 import { registerVirtualDriveHandlers } from './ipc/handlers';
 import { registerRemoteSyncHandlers } from '../../../apps/main/remote-sync/handlers';
@@ -8,7 +8,7 @@ import { partialSpyOn, calls } from '../../../../tests/vitest/utils.helper';
 
 describe('early mount wiring', () => {
   const startVirtualDriveSpy = partialSpyOn(virtualDriveServiceModule, 'startVirtualDrive');
-  const startRemoteSyncSpy = partialSpyOn(remoteSyncManager, 'startRemoteSync');
+  const startRemoteSyncSpy = partialSpyOn(remoteSyncServiceModule, 'startRemoteSync');
   const resetRemoteSyncSpy = partialSpyOn(remoteSyncFeatureModule, 'resetRemoteSync');
 
   beforeEach(() => {

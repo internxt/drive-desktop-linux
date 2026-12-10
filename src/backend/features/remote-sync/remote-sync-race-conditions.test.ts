@@ -21,7 +21,6 @@ vi.mock('../virtual-drive/services/lazy/directory-state-sqlite-repository', () =
   },
 }));
 
-import { RemoteSyncManager } from '../../../apps/main/remote-sync/RemoteSyncManager';
 import { RemoteSyncErrorHandler } from '../../../apps/main/remote-sync/RemoteSyncErrorHandler/RemoteSyncErrorHandler';
 import { driveServerClient } from '../../../infra/drive-server/client/drive-server.client.instance';
 import { createOrUpdateFileByBatch } from '../../../infra/sqlite/services/file/create-or-update-file-by-batch';
@@ -31,7 +30,7 @@ import { DatabaseCollectionAdapter } from '../../../apps/main/database/adapters/
 import { DriveFile } from '../../../apps/main/database/entities/DriveFile';
 import { DriveFolder } from '../../../apps/main/database/entities/DriveFolder';
 import { DriveServerError } from '../../../infra/drive-server/drive-server.error';
-import { getRemoteSyncStatus, resetRemoteSync } from '.';
+import { getRemoteSyncStatus, resetRemoteSync, syncRemoteChanges } from '.';
 
 const mockedGet = vi.mocked(driveServerClient.GET as unknown as (...args: unknown[]) => Promise<unknown>);
 const mockedCreateOrUpdateFileByBatch = vi.mocked(createOrUpdateFileByBatch);
@@ -40,7 +39,7 @@ const mockedGetFreshDirectoryStates = vi.mocked(DirectoryStateRepository.getFres
 const mockedInvalidate = vi.mocked(DirectoryStateRepository.invalidate);
 
 describe('remote-sync-race-conditions', () => {
-  let sut: RemoteSyncManager;
+  let sync: () => Promise<void>;
   let filesDb: DatabaseCollectionAdapter<DriveFile>;
   let foldersDb: DatabaseCollectionAdapter<DriveFolder>;
   let errorHandler: RemoteSyncErrorHandler;
@@ -73,15 +72,8 @@ describe('remote-sync-race-conditions', () => {
 
     errorHandler = new RemoteSyncErrorHandler();
 
-    sut = new RemoteSyncManager(
-      { files: filesDb, folders: foldersDb },
-      {
-        fetchFilesLimitPerRequest: 10,
-        fetchFoldersLimitPerRequest: 10,
-        retryDelayMs: 1,
-      },
-      errorHandler,
-    );
+    sync = () =>
+      syncRemoteChanges({ db: { files: filesDb, folders: foldersDb }, limit: 10, errorHandler, retryDelayMs: 1 });
   });
 
   describe('concurrent execution', () => {
@@ -92,8 +84,8 @@ describe('remote-sync-race-conditions', () => {
         return { data: [] };
       });
 
-      const firstSync = sut.startRemoteSync();
-      const secondSync = sut.startRemoteSync();
+      const firstSync = sync();
+      const secondSync = sync();
 
       await Promise.all([firstSync, secondSync]);
 
@@ -110,11 +102,12 @@ describe('remote-sync-race-conditions', () => {
         });
       });
 
-      const firstSync = sut.startRemoteSync();
+      const firstSync = sync();
       await vi.waitFor(() => expect(mockedGet).toHaveBeenCalledTimes(2));
 
       expect(getRemoteSyncStatus()).toBe('SYNCING');
-      await sut.startRemoteSync();
+      const secondSync = sync();
+      expect(secondSync).toBe(firstSync);
       expect(mockedGet).toHaveBeenCalledTimes(2);
 
       resolveFilesPage({ data: { files: [], nextCursor: null } });
@@ -171,7 +164,7 @@ describe('remote-sync-race-conditions', () => {
         return { data: [] };
       });
 
-      await sut.startRemoteSync();
+      await sync();
 
       expect(mockedCreateOrUpdateFileByBatch).toHaveBeenCalledWith({
         files: [expect.objectContaining({ uuid: 'unmanaged-uuid' })],
@@ -212,7 +205,7 @@ describe('remote-sync-race-conditions', () => {
         return { data: [] };
       });
 
-      await sut.startRemoteSync();
+      await sync();
 
       expect(mockedCreateOrUpdateFileByBatch).toHaveBeenCalledWith({
         files: [expect.objectContaining({ uuid: 'newer-uuid' })],
@@ -238,7 +231,7 @@ describe('remote-sync-race-conditions', () => {
         return { data: [] };
       });
 
-      await sut.startRemoteSync();
+      await sync();
 
       expect(folderAttempts).toBe(2);
       expect(getRemoteSyncStatus()).toBe('SYNCED');
@@ -247,7 +240,7 @@ describe('remote-sync-race-conditions', () => {
     it('sets status to SYNC_FAILED when all retries are exhausted', async () => {
       mockedGet.mockResolvedValue({ error: new DriveServerError('SERVER_ERROR', 500, 'Persistent outage') });
 
-      await sut.startRemoteSync();
+      await sync();
 
       expect(getRemoteSyncStatus()).toBe('SYNC_FAILED');
     });
