@@ -3,6 +3,7 @@ import eventBus from '../../../../apps/main/event-bus';
 import type { RemoteSyncStatus } from '../types';
 
 let status: RemoteSyncStatus = 'IDLE';
+let session = 0;
 
 export function getRemoteSyncStatus() {
   return status;
@@ -16,6 +17,11 @@ export function setRemoteSyncStatus({ status: next }: { status: RemoteSyncStatus
   eventBus.emit('REMOTE_SYNC_STATUS_CHANGED', status);
 }
 
+export function getRemoteSyncSession() {
+  return session;
+}
+
 export function resetRemoteSync() {
+  session += 1;
   setRemoteSyncStatus({ status: 'IDLE' });
 }
