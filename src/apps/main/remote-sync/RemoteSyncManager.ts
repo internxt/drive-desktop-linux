@@ -52,7 +52,7 @@ export class RemoteSyncManager {
       return;
     }
 
-    setRemoteSyncStatus('SYNCING');
+    setRemoteSyncStatus({ status: 'SYNCING' });
     this.totalFilesSynced = 0;
     this.totalFoldersSynced = 0;
     this.filesSyncStatus = 'IDLE';
@@ -76,7 +76,7 @@ export class RemoteSyncManager {
         });
       }
     } catch (error) {
-      setRemoteSyncStatus('SYNC_FAILED');
+      setRemoteSyncStatus({ status: 'SYNC_FAILED' });
       logger.error({
         tag: 'SYNC-ENGINE',
         msg: 'Remote sync failed with uncontrolled error: ',
@@ -113,24 +113,24 @@ export class RemoteSyncManager {
   private checkRemoteSyncStatus() {
     // We only syncing files
     if (this.config.syncFiles && !this.config.syncFolders && this.filesSyncStatus === 'SYNCED') {
-      setRemoteSyncStatus('SYNCED');
+      setRemoteSyncStatus({ status: 'SYNCED' });
       return;
     }
 
     // We only syncing folders
     if (!this.config.syncFiles && this.config.syncFolders && this.foldersSyncStatus === 'SYNCED') {
-      setRemoteSyncStatus('SYNCED');
+      setRemoteSyncStatus({ status: 'SYNCED' });
       return;
     }
     // Files and folders are synced, RemoteSync is Synced
     if (this.foldersSyncStatus === 'SYNCED' && this.filesSyncStatus === 'SYNCED') {
-      setRemoteSyncStatus('SYNCED');
+      setRemoteSyncStatus({ status: 'SYNCED' });
       return;
     }
 
     // Files OR Folders sync failed, RemoteSync Failed
     if (this.foldersSyncStatus === 'SYNC_FAILED' || this.filesSyncStatus === 'SYNC_FAILED') {
-      setRemoteSyncStatus('SYNC_FAILED');
+      setRemoteSyncStatus({ status: 'SYNC_FAILED' });
       return;
     }
   }

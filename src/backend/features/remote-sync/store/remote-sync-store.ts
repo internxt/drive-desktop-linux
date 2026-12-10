@@ -1,43 +1,31 @@
 import { logger } from '@internxt/drive-desktop-core/build/backend';
-import type { RemoteSyncStatus } from '../../../../apps/main/remote-sync/helpers';
+import eventBus from '../../../../apps/main/event-bus';
+import type { RemoteSyncStatus } from '../types';
 
-type RemoteSyncState = {
-  readonly status: RemoteSyncStatus;
-  readonly initialSyncReady: boolean;
-};
-
-type StatusListener = (status: RemoteSyncStatus) => void;
-
-const initialState: RemoteSyncState = { status: 'IDLE', initialSyncReady: false };
-
-let state = initialState;
-const statusListeners: StatusListener[] = [];
+let status: RemoteSyncStatus = 'IDLE';
+let initialSyncReady = false;
 
 export function getRemoteSyncStatus() {
-  return state.status;
+  return status;
 }
 
-export function setRemoteSyncStatus(status: RemoteSyncStatus) {
-  if (status === state.status) return;
+export function setRemoteSyncStatus({ status: next }: { status: RemoteSyncStatus }) {
+  if (next === status) return;
 
-  logger.debug({ tag: 'SYNC-ENGINE', msg: `Remote sync ${state.status} -> ${status}` });
-  state = { ...state, status };
-  statusListeners.forEach((listener) => listener(status));
-}
-
-export function onRemoteSyncStatusChange(listener: StatusListener) {
-  statusListeners.push(listener);
+  logger.debug({ tag: 'SYNC-ENGINE', msg: `Remote sync ${status} -> ${next}` });
+  status = next;
+  eventBus.emit('REMOTE_SYNC_STATUS_CHANGED', status);
 }
 
 export function isInitialSyncReady() {
-  return state.initialSyncReady;
+  return initialSyncReady;
 }
 
 export function markInitialSyncReady() {
-  state = { ...state, initialSyncReady: true };
+  initialSyncReady = true;
 }
 
 export function resetRemoteSync() {
-  state = { ...state, initialSyncReady: false };
-  setRemoteSyncStatus('IDLE');
+  initialSyncReady = false;
+  setRemoteSyncStatus({ status: 'IDLE' });
 }

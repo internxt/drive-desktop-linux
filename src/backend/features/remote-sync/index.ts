@@ -1,7 +1,6 @@
 export {
   getRemoteSyncStatus,
   setRemoteSyncStatus,
-  onRemoteSyncStatusChange,
   isInitialSyncReady,
   markInitialSyncReady,
   resetRemoteSync,

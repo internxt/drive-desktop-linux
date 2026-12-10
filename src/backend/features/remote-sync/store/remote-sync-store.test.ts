@@ -1,57 +1,65 @@
-describe('remote-sync-store', () => {
-  let store: typeof import('./remote-sync-store');
+import eventBus from '../../../../apps/main/event-bus';
+import { calls, partialSpyOn } from 'tests/vitest/utils.helper';
+import {
+  getRemoteSyncStatus,
+  isInitialSyncReady,
+  markInitialSyncReady,
+  resetRemoteSync,
+  setRemoteSyncStatus,
+} from './remote-sync-store';
 
-  beforeEach(async () => {
-    vi.resetModules();
-    store = await import('./remote-sync-store');
+describe('remote-sync-store', () => {
+  const emitMock = partialSpyOn(eventBus, 'emit');
+
+  beforeEach(() => {
+    resetRemoteSync();
+    emitMock.mockClear();
   });
 
   it('should start idle and not ready', () => {
-    expect(store.getRemoteSyncStatus()).toBe('IDLE');
-    expect(store.isInitialSyncReady()).toBe(false);
+    expect(getRemoteSyncStatus()).toBe('IDLE');
+    expect(isInitialSyncReady()).toBe(false);
   });
 
-  it('should notify listeners when the status changes', () => {
-    // Given
-    const listener = vi.fn();
-    store.onRemoteSyncStatusChange(listener);
+  it('should emit the new status when it changes', () => {
     // When
-    store.setRemoteSyncStatus('SYNCING');
-    store.setRemoteSyncStatus('SYNCED');
+    setRemoteSyncStatus({ status: 'SYNCING' });
+    setRemoteSyncStatus({ status: 'SYNCED' });
     // Then
-    expect(store.getRemoteSyncStatus()).toBe('SYNCED');
-    expect(listener.mock.calls).toStrictEqual([['SYNCING'], ['SYNCED']]);
+    expect(getRemoteSyncStatus()).toBe('SYNCED');
+    calls(emitMock).toStrictEqual([
+      ['REMOTE_SYNC_STATUS_CHANGED', 'SYNCING'],
+      ['REMOTE_SYNC_STATUS_CHANGED', 'SYNCED'],
+    ]);
   });
 
-  it('should not notify listeners when the status is the same', () => {
+  it('should not emit when the status is the same', () => {
     // Given
-    const listener = vi.fn();
-    store.setRemoteSyncStatus('SYNCING');
-    store.onRemoteSyncStatusChange(listener);
+    setRemoteSyncStatus({ status: 'SYNCING' });
+    emitMock.mockClear();
     // When
-    store.setRemoteSyncStatus('SYNCING');
+    setRemoteSyncStatus({ status: 'SYNCING' });
     // Then
-    expect(listener.mock.calls).toHaveLength(0);
+    calls(emitMock).toHaveLength(0);
   });
 
   it('should mark the initial sync as ready', () => {
     // When
-    store.markInitialSyncReady();
+    markInitialSyncReady();
     // Then
-    expect(store.isInitialSyncReady()).toBe(true);
+    expect(isInitialSyncReady()).toBe(true);
   });
 
-  it('should reset the status and the initial sync readiness and notify listeners', () => {
+  it('should reset the status and the initial sync readiness', () => {
     // Given
-    const listener = vi.fn();
-    store.setRemoteSyncStatus('SYNCED');
-    store.markInitialSyncReady();
-    store.onRemoteSyncStatusChange(listener);
+    setRemoteSyncStatus({ status: 'SYNCED' });
+    markInitialSyncReady();
+    emitMock.mockClear();
     // When
-    store.resetRemoteSync();
+    resetRemoteSync();
     // Then
-    expect(store.getRemoteSyncStatus()).toBe('IDLE');
-    expect(store.isInitialSyncReady()).toBe(false);
-    expect(listener.mock.calls).toStrictEqual([['IDLE']]);
+    expect(getRemoteSyncStatus()).toBe('IDLE');
+    expect(isInitialSyncReady()).toBe(false);
+    calls(emitMock).toStrictEqual([['REMOTE_SYNC_STATUS_CHANGED', 'IDLE']]);
   });
 });

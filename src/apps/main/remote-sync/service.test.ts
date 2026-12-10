@@ -6,7 +6,7 @@ import type { DebouncedFunc } from 'lodash';
 
 const {
   startRemoteSyncMock,
-  onRemoteSyncStatusChangeMock,
+  eventBusOnMock,
   emitMock,
   broadcastToWindowsMock,
   markInitialSyncReadyMock,
@@ -14,7 +14,7 @@ const {
   debounceMock,
 } = vi.hoisted(() => ({
   startRemoteSyncMock: vi.fn(),
-  onRemoteSyncStatusChangeMock: vi.fn(),
+  eventBusOnMock: vi.fn(),
   emitMock: vi.fn(),
   broadcastToWindowsMock: vi.fn(),
   markInitialSyncReadyMock: vi.fn(),
@@ -29,6 +29,7 @@ vi.mock('lodash', () => ({
 vi.mock('../event-bus', () => ({
   default: {
     emit: emitMock,
+    on: eventBusOnMock,
   },
 }));
 
@@ -39,7 +40,6 @@ vi.mock('../windows', () => ({
 vi.mock('../../../backend/features/remote-sync', () => ({
   isInitialSyncReady: isInitialSyncReadyMock,
   markInitialSyncReady: markInitialSyncReadyMock,
-  onRemoteSyncStatusChange: onRemoteSyncStatusChangeMock,
 }));
 
 vi.mock('./RemoteSyncErrorHandler/RemoteSyncErrorHandler', () => ({
@@ -117,10 +117,11 @@ describe('remote sync service', () => {
 
   it('should broadcast every remote sync status change to the windows', () => {
     // Given
-    const listener = onRemoteSyncStatusChangeMock.mock.calls[0][0];
+    const [event, listener] = eventBusOnMock.mock.calls[0];
     // When
     listener('SYNCING');
     // Then
+    expect(event).toBe('REMOTE_SYNC_STATUS_CHANGED');
     call(broadcastToWindowsSpy).toStrictEqual(['remote-sync-status-change', 'SYNCING']);
     calls(markInitialSyncReadyMock).toHaveLength(0);
   });
@@ -128,7 +129,7 @@ describe('remote sync service', () => {
   it('should mark the initial sync as ready and emit the event on the first SYNCED status', () => {
     // Given
     isInitialSyncReadyMock.mockReturnValue(false);
-    const listener = onRemoteSyncStatusChangeMock.mock.calls[0][0];
+    const [, listener] = eventBusOnMock.mock.calls[0];
     // When
     listener('SYNCED');
     // Then
