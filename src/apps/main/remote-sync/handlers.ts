@@ -1,8 +1,7 @@
 import { ipcMain } from 'electron';
-import { logger } from '@internxt/drive-desktop-core/build/backend';
 import eventBus from '../event-bus';
 import { getRemoteSyncStatus, resetRemoteSync } from '../../../backend/features/remote-sync';
-import { remoteSyncManager, resyncRemoteSync, startRemoteSync } from './service';
+import { resyncRemoteSync, startRemoteSync } from './service';
 
 export function registerRemoteSyncHandlers() {
   ipcMain.handle('START_REMOTE_SYNC', async () => {
@@ -20,13 +19,7 @@ export function registerRemoteSyncHandlers() {
   });
 
   eventBus.on('APP_DATA_SOURCE_INITIALIZED', async () => {
-    await remoteSyncManager.startRemoteSync().catch((error) => {
-      logger.error({
-        tag: 'SYNC-ENGINE',
-        msg: 'Error starting remote sync manager',
-        error,
-      });
-    });
+    await startRemoteSync();
   });
 
   eventBus.on('USER_LOGGED_OUT', () => {
