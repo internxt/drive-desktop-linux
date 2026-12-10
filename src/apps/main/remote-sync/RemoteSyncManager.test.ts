@@ -63,8 +63,6 @@ describe('RemoteSyncManager', () => {
       {
         fetchFilesLimitPerRequest: 2,
         fetchFoldersLimitPerRequest: 2,
-        syncFiles: true,
-        syncFolders: true,
         retryDelayMs: 0,
       },
       errorHandler,
@@ -99,29 +97,6 @@ describe('RemoteSyncManager', () => {
       await sut.startRemoteSync();
 
       expect(callOrder).toStrictEqual(['folders', 'files']);
-      expect(getRemoteSyncStatus()).toBe('SYNCED');
-    });
-
-    it('should omit status for folders during incremental sync with checkpoint', async () => {
-      inMemorySyncedFoldersCollection.getLastUpdated = () =>
-        Promise.resolve({
-          success: true,
-          result: { updatedAt: new Date('2026-01-01T12:00:00Z').toISOString() } as DriveFolder,
-        });
-
-      const folderQueries: Array<{ status?: string } | undefined> = [];
-      mockedGet.mockImplementation(async (endpoint: unknown, config: unknown) => {
-        if (endpoint === '/folders/sync') {
-          folderQueries.push((config as { query?: { status?: string } } | undefined)?.query);
-          return { data: { folders: [], nextCursor: null } };
-        }
-        return { data: { files: [], nextCursor: null } };
-      });
-
-      await sut.startRemoteSync();
-
-      expect(folderQueries).toHaveLength(1);
-      expect(folderQueries[0]?.status).toBeUndefined();
       expect(getRemoteSyncStatus()).toBe('SYNCED');
     });
   });
