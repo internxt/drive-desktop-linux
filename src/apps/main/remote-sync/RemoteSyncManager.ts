@@ -7,12 +7,11 @@ import { Nullable } from '../../shared/types/Nullable';
 import { RemoteSyncErrorHandler } from './RemoteSyncErrorHandler/RemoteSyncErrorHandler';
 import { syncRemoteFiles as syncFiles } from '../../../backend/features/remote-sync/sync-remote-files';
 import { syncRemoteFolders as syncFolders } from '../../../backend/features/remote-sync/sync-remote-folders';
+import { getRemoteSyncStatus, setRemoteSyncStatus } from '../../../backend/features/remote-sync';
 
 export class RemoteSyncManager {
   private foldersSyncStatus: RemoteSyncStatus = 'IDLE';
   private filesSyncStatus: RemoteSyncStatus = 'IDLE';
-  private status: RemoteSyncStatus = 'IDLE';
-  private onStatusChangeCallbacks: Array<(newStatus: RemoteSyncStatus) => void> = [];
   private totalFilesSynced = 0;
   private totalFoldersSynced = 0;
 
@@ -35,32 +34,6 @@ export class RemoteSyncManager {
     return this.totalFilesSynced;
   }
 
-  onStatusChange(callback: (newStatus: RemoteSyncStatus) => void) {
-    if (typeof callback !== 'function') return;
-    this.onStatusChangeCallbacks.push(callback);
-  }
-
-  getSyncStatus(): RemoteSyncStatus {
-    return this.status;
-  }
-
-  /**
-   * Check if the RemoteSyncManager is in SYNCED status
-   *
-   * @returns True if local database is synced with remote files and folders
-   */
-  localIsSynced() {
-    return this.status === 'SYNCED';
-  }
-
-  resetRemoteSync() {
-    this.changeStatus('IDLE');
-    this.filesSyncStatus = 'IDLE';
-    this.foldersSyncStatus = 'IDLE';
-    this.totalFilesSynced = 0;
-    this.totalFoldersSynced = 0;
-  }
-
   /**
    * Triggers a remote sync so we can populate the localDB, this sync
    * is global and starts pulling all the files the user has in remote.
@@ -68,7 +41,7 @@ export class RemoteSyncManager {
    * Throws an error if there's a sync in progress for this class instance
    */
   async startRemoteSync() {
-    if (this.status === 'SYNCING') {
+    if (getRemoteSyncStatus() === 'SYNCING') {
       logger.debug({ tag: 'SYNC-ENGINE', msg: 'Sync already in progress, skipping' });
       return;
     }
@@ -79,7 +52,7 @@ export class RemoteSyncManager {
       return;
     }
 
-    this.changeStatus('SYNCING');
+    setRemoteSyncStatus('SYNCING');
     this.totalFilesSynced = 0;
     this.totalFoldersSynced = 0;
     this.filesSyncStatus = 'IDLE';
@@ -103,7 +76,7 @@ export class RemoteSyncManager {
         });
       }
     } catch (error) {
-      this.changeStatus('SYNC_FAILED');
+      setRemoteSyncStatus('SYNC_FAILED');
       logger.error({
         tag: 'SYNC-ENGINE',
         msg: 'Remote sync failed with uncontrolled error: ',
@@ -125,7 +98,7 @@ export class RemoteSyncManager {
    * Run smoke tests before starting the RemoteSyncManager, otherwise fail
    */
   private smokeTest() {
-    if (this.status === 'SYNCING') {
+    if (getRemoteSyncStatus() === 'SYNCING') {
       logger.warn({
         tag: 'SYNC-ENGINE',
         msg: 'RemoteSyncManager should not be in SYNCING status to start, not starting again',
@@ -137,40 +110,27 @@ export class RemoteSyncManager {
     return true;
   }
 
-  private changeStatus(newStatus: RemoteSyncStatus) {
-    if (newStatus === this.status) return;
-    logger.debug({
-      tag: 'SYNC-ENGINE',
-      msg: `RemoteSyncManager ${this.status} -> ${newStatus}`,
-    });
-    this.status = newStatus;
-    this.onStatusChangeCallbacks.forEach((callback) => {
-      if (typeof callback !== 'function') return;
-      callback(newStatus);
-    });
-  }
-
   private checkRemoteSyncStatus() {
     // We only syncing files
     if (this.config.syncFiles && !this.config.syncFolders && this.filesSyncStatus === 'SYNCED') {
-      this.changeStatus('SYNCED');
+      setRemoteSyncStatus('SYNCED');
       return;
     }
 
     // We only syncing folders
     if (!this.config.syncFiles && this.config.syncFolders && this.foldersSyncStatus === 'SYNCED') {
-      this.changeStatus('SYNCED');
+      setRemoteSyncStatus('SYNCED');
       return;
     }
     // Files and folders are synced, RemoteSync is Synced
     if (this.foldersSyncStatus === 'SYNCED' && this.filesSyncStatus === 'SYNCED') {
-      this.changeStatus('SYNCED');
+      setRemoteSyncStatus('SYNCED');
       return;
     }
 
     // Files OR Folders sync failed, RemoteSync Failed
     if (this.foldersSyncStatus === 'SYNC_FAILED' || this.filesSyncStatus === 'SYNC_FAILED') {
-      this.changeStatus('SYNC_FAILED');
+      setRemoteSyncStatus('SYNC_FAILED');
       return;
     }
   }

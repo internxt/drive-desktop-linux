@@ -1,7 +1,7 @@
 import { ipcMain } from 'electron';
 import { logger } from '@internxt/drive-desktop-core/build/backend';
 import eventBus from '../event-bus';
-import { setInitialSyncState } from './InitialSyncReady';
+import { getRemoteSyncStatus, resetRemoteSync } from '../../../backend/features/remote-sync';
 import { remoteSyncManager, resyncRemoteSync, startRemoteSync } from './service';
 
 export function registerRemoteSyncHandlers() {
@@ -10,7 +10,7 @@ export function registerRemoteSyncHandlers() {
     eventBus.emit('REMOTE_CHANGES_SYNCHED');
   });
 
-  ipcMain.handle('get-remote-sync-status', () => remoteSyncManager.getSyncStatus());
+  ipcMain.handle('get-remote-sync-status', () => getRemoteSyncStatus());
 
   eventBus.on('RECEIVED_REMOTE_CHANGES', async () => {
     // Wait before checking for updates, could be possible
@@ -30,8 +30,7 @@ export function registerRemoteSyncHandlers() {
   });
 
   eventBus.on('USER_LOGGED_OUT', () => {
-    setInitialSyncState('NOT_READY');
-    remoteSyncManager.resetRemoteSync();
+    resetRemoteSync();
   });
 }
 

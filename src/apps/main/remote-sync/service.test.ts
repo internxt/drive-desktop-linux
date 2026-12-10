@@ -1,24 +1,23 @@
 import * as debounceModule from 'lodash';
 import * as eventBusModule from '../event-bus';
 import * as windowsModule from '../windows';
-import * as initialSyncReadyModule from './InitialSyncReady';
-import { call, partialSpyOn } from 'tests/vitest/utils.helper';
+import { call, calls, partialSpyOn } from 'tests/vitest/utils.helper';
 import type { DebouncedFunc } from 'lodash';
 
 const {
   startRemoteSyncMock,
-  onStatusChangeMock,
+  onRemoteSyncStatusChangeMock,
   emitMock,
   broadcastToWindowsMock,
-  setInitialSyncStateMock,
+  markInitialSyncReadyMock,
   isInitialSyncReadyMock,
   debounceMock,
 } = vi.hoisted(() => ({
   startRemoteSyncMock: vi.fn(),
-  onStatusChangeMock: vi.fn(),
+  onRemoteSyncStatusChangeMock: vi.fn(),
   emitMock: vi.fn(),
   broadcastToWindowsMock: vi.fn(),
-  setInitialSyncStateMock: vi.fn(),
+  markInitialSyncReadyMock: vi.fn(),
   isInitialSyncReadyMock: vi.fn(() => true),
   debounceMock: vi.fn(),
 }));
@@ -37,9 +36,10 @@ vi.mock('../windows', () => ({
   broadcastToWindows: broadcastToWindowsMock,
 }));
 
-vi.mock('./InitialSyncReady', () => ({
+vi.mock('../../../backend/features/remote-sync', () => ({
   isInitialSyncReady: isInitialSyncReadyMock,
-  setInitialSyncState: setInitialSyncStateMock,
+  markInitialSyncReady: markInitialSyncReadyMock,
+  onRemoteSyncStatusChange: onRemoteSyncStatusChangeMock,
 }));
 
 vi.mock('./RemoteSyncErrorHandler/RemoteSyncErrorHandler', () => ({
@@ -61,12 +61,8 @@ vi.mock('../database/collections/DriveFolderCollection', () => ({
 }));
 
 vi.mock('./RemoteSyncManager', () => ({
-  RemoteSyncManager: vi.fn(function RemoteSyncManagerMock(this: {
-    startRemoteSync: typeof startRemoteSyncMock;
-    onStatusChange: typeof onStatusChangeMock;
-  }) {
+  RemoteSyncManager: vi.fn(function RemoteSyncManagerMock(this: { startRemoteSync: typeof startRemoteSyncMock }) {
     this.startRemoteSync = startRemoteSyncMock;
-    this.onStatusChange = onStatusChangeMock;
   }),
 }));
 
@@ -76,11 +72,10 @@ describe('remote sync service', () => {
   const debounceSpy = partialSpyOn(debounceModule, 'debounce');
   const eventBusEmitSpy = partialSpyOn(eventBusModule.default, 'emit');
   const broadcastToWindowsSpy = partialSpyOn(windowsModule, 'broadcastToWindows');
-  const initialSyncReadySpy = partialSpyOn(initialSyncReadyModule, 'isInitialSyncReady');
-  const setInitialSyncStateSpy = partialSpyOn(initialSyncReadyModule, 'setInitialSyncState');
 
   beforeEach(async () => {
     vi.resetModules();
+    vi.clearAllMocks();
     startRemoteSyncMock.mockResolvedValue(undefined);
     isInitialSyncReadyMock.mockReturnValue(true);
     debounceMock.mockImplementation((fn: () => Promise<void>) => {
@@ -96,8 +91,6 @@ describe('remote sync service', () => {
     });
     eventBusEmitSpy.mockImplementation(() => true);
     broadcastToWindowsSpy.mockImplementation(() => undefined);
-    initialSyncReadySpy.mockReturnValue(true);
-    setInitialSyncStateSpy.mockImplementation(() => true);
     serviceModule = await import('./service');
   });
 
@@ -122,8 +115,24 @@ describe('remote sync service', () => {
     expect(debouncedFunction.cancel).toHaveBeenCalledTimes(1);
   });
 
-  it('should register the status listener on the remote sync manager', () => {
-    expect(serviceModule.remoteSyncManager).toBeDefined();
-    expect(onStatusChangeMock).toHaveBeenCalledTimes(1);
+  it('should broadcast every remote sync status change to the windows', () => {
+    // Given
+    const listener = onRemoteSyncStatusChangeMock.mock.calls[0][0];
+    // When
+    listener('SYNCING');
+    // Then
+    call(broadcastToWindowsSpy).toStrictEqual(['remote-sync-status-change', 'SYNCING']);
+    calls(markInitialSyncReadyMock).toHaveLength(0);
+  });
+
+  it('should mark the initial sync as ready and emit the event on the first SYNCED status', () => {
+    // Given
+    isInitialSyncReadyMock.mockReturnValue(false);
+    const listener = onRemoteSyncStatusChangeMock.mock.calls[0][0];
+    // When
+    listener('SYNCED');
+    // Then
+    calls(markInitialSyncReadyMock).toHaveLength(1);
+    call(eventBusEmitSpy).toBe('INITIAL_SYNC_READY');
   });
 });
