@@ -1,7 +1,1 @@
-export {
-  getRemoteSyncStatus,
-  setRemoteSyncStatus,
-  isInitialSyncReady,
-  markInitialSyncReady,
-  resetRemoteSync,
-} from './store/remote-sync-store';
+export { getRemoteSyncStatus, setRemoteSyncStatus, resetRemoteSync } from './store/remote-sync-store';

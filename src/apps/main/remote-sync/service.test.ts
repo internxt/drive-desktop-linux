@@ -1,24 +1,14 @@
 import * as debounceModule from 'lodash';
 import * as eventBusModule from '../event-bus';
 import * as windowsModule from '../windows';
-import { call, calls, partialSpyOn } from 'tests/vitest/utils.helper';
+import { call, partialSpyOn } from 'tests/vitest/utils.helper';
 import type { DebouncedFunc } from 'lodash';
 
-const {
-  startRemoteSyncMock,
-  eventBusOnMock,
-  emitMock,
-  broadcastToWindowsMock,
-  markInitialSyncReadyMock,
-  isInitialSyncReadyMock,
-  debounceMock,
-} = vi.hoisted(() => ({
+const { startRemoteSyncMock, eventBusOnMock, emitMock, broadcastToWindowsMock, debounceMock } = vi.hoisted(() => ({
   startRemoteSyncMock: vi.fn(),
   eventBusOnMock: vi.fn(),
   emitMock: vi.fn(),
   broadcastToWindowsMock: vi.fn(),
-  markInitialSyncReadyMock: vi.fn(),
-  isInitialSyncReadyMock: vi.fn(() => true),
   debounceMock: vi.fn(),
 }));
 
@@ -35,11 +25,6 @@ vi.mock('../event-bus', () => ({
 
 vi.mock('../windows', () => ({
   broadcastToWindows: broadcastToWindowsMock,
-}));
-
-vi.mock('../../../backend/features/remote-sync', () => ({
-  isInitialSyncReady: isInitialSyncReadyMock,
-  markInitialSyncReady: markInitialSyncReadyMock,
 }));
 
 vi.mock('./RemoteSyncErrorHandler/RemoteSyncErrorHandler', () => ({
@@ -77,7 +62,6 @@ describe('remote sync service', () => {
     vi.resetModules();
     vi.clearAllMocks();
     startRemoteSyncMock.mockResolvedValue(undefined);
-    isInitialSyncReadyMock.mockReturnValue(true);
     debounceMock.mockImplementation((fn: () => Promise<void>) => {
       const debounced = vi.fn(async () => fn()) as unknown as DebouncedFunc<() => Promise<void>>;
       debounced.cancel = vi.fn();
@@ -123,17 +107,5 @@ describe('remote sync service', () => {
     // Then
     expect(event).toBe('REMOTE_SYNC_STATUS_CHANGED');
     call(broadcastToWindowsSpy).toStrictEqual(['remote-sync-status-change', 'SYNCING']);
-    calls(markInitialSyncReadyMock).toHaveLength(0);
-  });
-
-  it('should mark the initial sync as ready and emit the event on the first SYNCED status', () => {
-    // Given
-    isInitialSyncReadyMock.mockReturnValue(false);
-    const [, listener] = eventBusOnMock.mock.calls[0];
-    // When
-    listener('SYNCED');
-    // Then
-    calls(markInitialSyncReadyMock).toHaveLength(1);
-    call(eventBusEmitSpy).toBe('INITIAL_SYNC_READY');
   });
 });

@@ -33,9 +33,6 @@ describe('early mount wiring', () => {
 
     // Remote sync manager starts in parallel
     calls(startRemoteSyncSpy).toHaveLength(1);
-
-    // Mount was triggered before INITIAL_SYNC_READY was ever emitted
-    expect(eventBus.listenerCount('INITIAL_SYNC_READY')).toBe(0);
   });
 
   it('resets sync state on USER_LOGGED_OUT', () => {

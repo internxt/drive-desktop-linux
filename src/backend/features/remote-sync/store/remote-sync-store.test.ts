@@ -1,12 +1,6 @@
 import eventBus from '../../../../apps/main/event-bus';
 import { calls, partialSpyOn } from 'tests/vitest/utils.helper';
-import {
-  getRemoteSyncStatus,
-  isInitialSyncReady,
-  markInitialSyncReady,
-  resetRemoteSync,
-  setRemoteSyncStatus,
-} from './remote-sync-store';
+import { getRemoteSyncStatus, resetRemoteSync, setRemoteSyncStatus } from './remote-sync-store';
 
 describe('remote-sync-store', () => {
   const emitMock = partialSpyOn(eventBus, 'emit');
@@ -16,20 +10,19 @@ describe('remote-sync-store', () => {
     emitMock.mockClear();
   });
 
-  it('should start idle and not ready', () => {
+  it('should start idle', () => {
     expect(getRemoteSyncStatus()).toBe('IDLE');
-    expect(isInitialSyncReady()).toBe(false);
   });
 
   it('should emit the new status when it changes', () => {
     // When
     setRemoteSyncStatus({ status: 'SYNCING' });
-    setRemoteSyncStatus({ status: 'SYNCED' });
+    setRemoteSyncStatus({ status: 'SYNC_FAILED' });
     // Then
-    expect(getRemoteSyncStatus()).toBe('SYNCED');
+    expect(getRemoteSyncStatus()).toBe('SYNC_FAILED');
     calls(emitMock).toStrictEqual([
       ['REMOTE_SYNC_STATUS_CHANGED', 'SYNCING'],
-      ['REMOTE_SYNC_STATUS_CHANGED', 'SYNCED'],
+      ['REMOTE_SYNC_STATUS_CHANGED', 'SYNC_FAILED'],
     ]);
   });
 
@@ -43,23 +36,14 @@ describe('remote-sync-store', () => {
     calls(emitMock).toHaveLength(0);
   });
 
-  it('should mark the initial sync as ready', () => {
-    // When
-    markInitialSyncReady();
-    // Then
-    expect(isInitialSyncReady()).toBe(true);
-  });
-
-  it('should reset the status and the initial sync readiness', () => {
+  it('should reset the status to idle', () => {
     // Given
     setRemoteSyncStatus({ status: 'SYNCED' });
-    markInitialSyncReady();
     emitMock.mockClear();
     // When
     resetRemoteSync();
     // Then
     expect(getRemoteSyncStatus()).toBe('IDLE');
-    expect(isInitialSyncReady()).toBe(false);
     calls(emitMock).toStrictEqual([['REMOTE_SYNC_STATUS_CHANGED', 'IDLE']]);
   });
 });

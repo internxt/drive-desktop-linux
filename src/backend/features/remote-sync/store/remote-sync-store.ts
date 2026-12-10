@@ -3,7 +3,6 @@ import eventBus from '../../../../apps/main/event-bus';
 import type { RemoteSyncStatus } from '../types';
 
 let status: RemoteSyncStatus = 'IDLE';
-let initialSyncReady = false;
 
 export function getRemoteSyncStatus() {
   return status;
@@ -17,15 +16,6 @@ export function setRemoteSyncStatus({ status: next }: { status: RemoteSyncStatus
   eventBus.emit('REMOTE_SYNC_STATUS_CHANGED', status);
 }
 
-export function isInitialSyncReady() {
-  return initialSyncReady;
-}
-
-export function markInitialSyncReady() {
-  initialSyncReady = true;
-}
-
 export function resetRemoteSync() {
-  initialSyncReady = false;
   setRemoteSyncStatus({ status: 'IDLE' });
 }
