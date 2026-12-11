@@ -47,8 +47,8 @@ clamAV/**
 # Http Client
 /http/*.env.json
 
-# Claude Code project instructions
-CLAUDE.md
+# Claude Code personal project instructions
+CLAUDE.local.md
 
 enable-sso.sh
 
