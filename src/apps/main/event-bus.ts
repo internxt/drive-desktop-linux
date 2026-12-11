@@ -1,6 +1,7 @@
 import { EventEmitter } from 'events';
 import { ProgressData } from './antivirus/types';
 import { ClientCompatibilityState, UserAvailableProducts } from '@internxt/drive-desktop-core/build/backend';
+import type { RemoteSyncStatus } from '../../backend/features/remote-sync/types';
 
 interface Events {
   APP_IS_READY: () => void;
@@ -20,11 +21,10 @@ interface Events {
   // via websocket
   RECEIVED_REMOTE_CHANGES: () => void;
 
-  // Used when we have at least one full remote-local sync so we can display content
-  INITIAL_SYNC_READY: () => void;
-
   // Used when the local DB has the most recent changes of remote
   REMOTE_CHANGES_SYNCHED: () => void;
+
+  REMOTE_SYNC_STATUS_CHANGED: (status: RemoteSyncStatus) => void;
 
   APP_DATA_SOURCE_INITIALIZED: () => void;
 

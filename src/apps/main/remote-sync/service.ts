@@ -4,7 +4,6 @@ import { DriveFilesCollection } from '../database/collections/DriveFileCollectio
 import { DriveFoldersCollection } from '../database/collections/DriveFolderCollection';
 import { RemoteSyncManager } from './RemoteSyncManager';
 import { broadcastToWindows } from '../windows';
-import { isInitialSyncReady, setInitialSyncState } from './InitialSyncReady';
 import { RemoteSyncErrorHandler } from './RemoteSyncErrorHandler/RemoteSyncErrorHandler';
 
 const SYNC_DEBOUNCE_DELAY = 3_000;
@@ -28,11 +27,7 @@ export const remoteSyncManager = new RemoteSyncManager(
   errorHandler,
 );
 
-remoteSyncManager.onStatusChange(async (newStatus) => {
-  if (!isInitialSyncReady() && newStatus === 'SYNCED') {
-    setInitialSyncState('READY');
-    eventBus.emit('INITIAL_SYNC_READY');
-  }
+eventBus.on('REMOTE_SYNC_STATUS_CHANGED', (newStatus) => {
   broadcastToWindows('remote-sync-status-change', newStatus);
 });
 

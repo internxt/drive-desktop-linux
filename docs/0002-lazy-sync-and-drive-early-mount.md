@@ -26,7 +26,7 @@ We split startup into **early mount** (when the drive becomes visible) and **laz
 - **Trigger** — `startVirtualDrive` runs on `APP_DATA_SOURCE_INITIALIZED`, in parallel with `remoteSyncManager.startRemoteSync` (see `registerVirtualDriveHandlers` and `registerRemoteSyncHandlers`). It no longer waits for `INITIAL_SYNC_READY`.
 - **Minimum local tree** — On each mount, `seedVirtualDriveRootFolders` inserts only `/`, `/.Trash`, and `/.Trash-$uid` into the in-memory folder repository so FUSE can expose a valid root immediately.
 - **Lifecycle** — `DirectoryStateRepository.clear()` runs at mount time so directory freshness does not leak across sessions. Hydration cache and block storage are cleared as before.
-- **UI signal** — `INITIAL_SYNC_READY` is still emitted when the first background sync reaches `SYNCED`; it informs the UI but does not gate mounting.
+- **UI signal** — The UI follows the remote sync status through `remote-sync-status-change`. `INITIAL_SYNC_READY` was later removed because nothing listened to it once mounting stopped waiting for it.
 
 ### Lazy virtual-drive metadata sync
 
