@@ -78,8 +78,6 @@ describe('remote-sync-race-conditions', () => {
       {
         fetchFilesLimitPerRequest: 10,
         fetchFoldersLimitPerRequest: 10,
-        syncFiles: true,
-        syncFolders: true,
         retryDelayMs: 1,
       },
       errorHandler,
@@ -101,6 +99,27 @@ describe('remote-sync-race-conditions', () => {
 
       expect(getRemoteSyncStatus()).toBe('SYNCED');
       expect(mockedGet).toHaveBeenCalledTimes(2);
+    });
+
+    it('keeps the sync running status while files sync after the folders sync failed', async () => {
+      let resolveFilesPage: (value: unknown) => void = () => undefined;
+      mockedGet.mockImplementation(async (endpoint: unknown) => {
+        if (endpoint === '/folders/sync') return { error: new DriveServerError('BAD_REQUEST', 400) };
+        return new Promise((resolve) => {
+          resolveFilesPage = resolve;
+        });
+      });
+
+      const firstSync = sut.startRemoteSync();
+      await vi.waitFor(() => expect(mockedGet).toHaveBeenCalledTimes(2));
+
+      expect(getRemoteSyncStatus()).toBe('SYNCING');
+      await sut.startRemoteSync();
+      expect(mockedGet).toHaveBeenCalledTimes(2);
+
+      resolveFilesPage({ data: { files: [], nextCursor: null } });
+      await firstSync;
+      expect(getRemoteSyncStatus()).toBe('SYNC_FAILED');
     });
   });
 

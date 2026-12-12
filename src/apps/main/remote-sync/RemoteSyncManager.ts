@@ -1,20 +1,16 @@
 import { logger } from '@internxt/drive-desktop-core/build/backend';
-import { RemoteSyncStatus, SyncConfig, rewind, SIX_HOURS_IN_MILLISECONDS } from './helpers';
+import { SyncConfig } from './helpers';
 import { DatabaseCollectionAdapter } from '../database/adapters/base';
 import { DriveFolder } from '../database/entities/DriveFolder';
 import { DriveFile } from '../database/entities/DriveFile';
-import { Nullable } from '../../shared/types/Nullable';
 import { RemoteSyncErrorHandler } from './RemoteSyncErrorHandler/RemoteSyncErrorHandler';
 import { syncRemoteFiles as syncFiles } from '../../../backend/features/remote-sync/sync-remote-files';
 import { syncRemoteFolders as syncFolders } from '../../../backend/features/remote-sync/sync-remote-folders';
-import { getRemoteSyncStatus, setRemoteSyncStatus } from '../../../backend/features/remote-sync';
+import { getRemoteSyncStatus, getSyncCheckpoint, setRemoteSyncStatus } from '../../../backend/features/remote-sync';
+
+const SYNC_CONFIG: SyncConfig = { maxRetries: 3 };
 
 export class RemoteSyncManager {
-  private foldersSyncStatus: RemoteSyncStatus = 'IDLE';
-  private filesSyncStatus: RemoteSyncStatus = 'IDLE';
-  private totalFilesSynced = 0;
-  private totalFoldersSynced = 0;
-
   constructor(
     private db: {
       files: DatabaseCollectionAdapter<DriveFile>;
@@ -23,181 +19,54 @@ export class RemoteSyncManager {
     private config: {
       fetchFilesLimitPerRequest: number;
       fetchFoldersLimitPerRequest: number;
-      syncFiles: boolean;
-      syncFolders: boolean;
       retryDelayMs?: number;
     },
     private errorHandler: RemoteSyncErrorHandler,
   ) {}
 
-  getTotalFilesSynced() {
-    return this.totalFilesSynced;
-  }
-
-  /**
-   * Triggers a remote sync so we can populate the localDB, this sync
-   * is global and starts pulling all the files the user has in remote.
-   *
-   * Throws an error if there's a sync in progress for this class instance
-   */
   async startRemoteSync() {
     if (getRemoteSyncStatus() === 'SYNCING') {
       logger.debug({ tag: 'SYNC-ENGINE', msg: 'Sync already in progress, skipping' });
       return;
     }
 
-    const testPassed = this.smokeTest();
-
-    if (!testPassed) {
-      return;
-    }
-
     setRemoteSyncStatus({ status: 'SYNCING' });
-    this.totalFilesSynced = 0;
-    this.totalFoldersSynced = 0;
-    this.filesSyncStatus = 'IDLE';
-    this.foldersSyncStatus = 'IDLE';
-
     logger.debug({ tag: 'SYNC-ENGINE', msg: 'Starting' });
+
     try {
       await this.db.files.connect();
       await this.db.folders.connect();
 
-      if (this.config.syncFolders) {
-        await this.syncRemoteFolders({
-          retry: 1,
-          maxRetries: 3,
-        });
-      }
-      if (this.config.syncFiles) {
-        await this.syncRemoteFiles({
-          retry: 1,
-          maxRetries: 3,
-        });
-      }
+      const { result: lastFolder } = await this.db.folders.getLastUpdated();
+      const foldersResult = await syncFolders({
+        syncConfig: SYNC_CONFIG,
+        folderCheckPoint: lastFolder ? getSyncCheckpoint({ updatedAt: lastFolder.updatedAt }) : undefined,
+        limit: this.config.fetchFoldersLimitPerRequest,
+        errorHandler: this.errorHandler,
+        retryDelayMs: this.config.retryDelayMs,
+      });
+
+      const { result: lastFile } = await this.db.files.getLastUpdated();
+      const filesResult = await syncFiles({
+        syncConfig: SYNC_CONFIG,
+        fileCheckPoint: lastFile ? getSyncCheckpoint({ updatedAt: lastFile.updatedAt }) : undefined,
+        limit: this.config.fetchFilesLimitPerRequest,
+        errorHandler: this.errorHandler,
+        retryDelayMs: this.config.retryDelayMs,
+      });
+
+      logger.debug({
+        tag: 'SYNC-ENGINE',
+        msg: 'Remote sync finished',
+        totalFoldersSynced: foldersResult.data?.totalSynced ?? 0,
+        totalFilesSynced: filesResult.data?.totalSynced ?? 0,
+      });
+
+      const synced = !foldersResult.error && !filesResult.error;
+      setRemoteSyncStatus({ status: synced ? 'SYNCED' : 'SYNC_FAILED' });
     } catch (error) {
       setRemoteSyncStatus({ status: 'SYNC_FAILED' });
-      logger.error({
-        tag: 'SYNC-ENGINE',
-        msg: 'Remote sync failed with uncontrolled error: ',
-        error,
-      });
-    } finally {
-      logger.debug({
-        tag: 'SYNC-ENGINE',
-        msg: `Total synced files: ${this.totalFilesSynced}`,
-      });
-      logger.debug({
-        tag: 'SYNC-ENGINE',
-        msg: `Total synced folders: ${this.totalFoldersSynced}`,
-      });
+      logger.error({ tag: 'SYNC-ENGINE', msg: 'Remote sync failed with uncontrolled error', error });
     }
-  }
-
-  /**
-   * Run smoke tests before starting the RemoteSyncManager, otherwise fail
-   */
-  private smokeTest() {
-    if (getRemoteSyncStatus() === 'SYNCING') {
-      logger.warn({
-        tag: 'SYNC-ENGINE',
-        msg: 'RemoteSyncManager should not be in SYNCING status to start, not starting again',
-      });
-
-      return false;
-    }
-
-    return true;
-  }
-
-  private checkRemoteSyncStatus() {
-    // We only syncing files
-    if (this.config.syncFiles && !this.config.syncFolders && this.filesSyncStatus === 'SYNCED') {
-      setRemoteSyncStatus({ status: 'SYNCED' });
-      return;
-    }
-
-    // We only syncing folders
-    if (!this.config.syncFiles && this.config.syncFolders && this.foldersSyncStatus === 'SYNCED') {
-      setRemoteSyncStatus({ status: 'SYNCED' });
-      return;
-    }
-    // Files and folders are synced, RemoteSync is Synced
-    if (this.foldersSyncStatus === 'SYNCED' && this.filesSyncStatus === 'SYNCED') {
-      setRemoteSyncStatus({ status: 'SYNCED' });
-      return;
-    }
-
-    // Files OR Folders sync failed, RemoteSync Failed
-    if (this.foldersSyncStatus === 'SYNC_FAILED' || this.filesSyncStatus === 'SYNC_FAILED') {
-      setRemoteSyncStatus({ status: 'SYNC_FAILED' });
-      return;
-    }
-  }
-
-  private async getFileCheckpoint(): Promise<Nullable<Date>> {
-    const { success, result } = await this.db.files.getLastUpdated();
-
-    if (!success) return undefined;
-
-    if (!result) return undefined;
-
-    const updatedAt = new Date(result.updatedAt);
-
-    return rewind(updatedAt, SIX_HOURS_IN_MILLISECONDS);
-  }
-
-  private async syncRemoteFiles(syncConfig: SyncConfig, from?: Date) {
-    const fileCheckPoint = from ?? (await this.getFileCheckpoint());
-    const result = await syncFiles({
-      syncConfig,
-      fileCheckPoint,
-      limit: this.config.fetchFilesLimitPerRequest,
-      errorHandler: this.errorHandler,
-      retryDelayMs: this.config.retryDelayMs,
-    });
-
-    if (result.error) {
-      this.filesSyncStatus = 'SYNC_FAILED';
-    } else {
-      this.totalFilesSynced += result.data.totalSynced;
-      this.filesSyncStatus = 'SYNCED';
-    }
-    this.checkRemoteSyncStatus();
-  }
-
-  private async getLastFolderSyncAt(): Promise<Nullable<Date>> {
-    const { success, result } = await this.db.folders.getLastUpdated();
-
-    if (!success) return undefined;
-
-    if (!result) return undefined;
-
-    const updatedAt = new Date(result.updatedAt);
-    return rewind(updatedAt, SIX_HOURS_IN_MILLISECONDS);
-  }
-
-  /**
-   * Syncs all the remote folders and saves them into the local db
-   * @param syncConfig Config to execute the sync with
-   * @returns
-   */
-  private async syncRemoteFolders(syncConfig: SyncConfig, from?: Date) {
-    const folderCheckPoint = from ?? (await this.getLastFolderSyncAt());
-    const result = await syncFolders({
-      syncConfig,
-      folderCheckPoint,
-      limit: this.config.fetchFoldersLimitPerRequest,
-      errorHandler: this.errorHandler,
-      retryDelayMs: this.config.retryDelayMs,
-    });
-
-    if (result.error) {
-      this.foldersSyncStatus = 'SYNC_FAILED';
-    } else {
-      this.totalFoldersSynced += result.data.totalSynced;
-      this.foldersSyncStatus = 'SYNCED';
-    }
-    this.checkRemoteSyncStatus();
   }
 }

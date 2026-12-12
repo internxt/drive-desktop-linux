@@ -31,7 +31,6 @@ export type RemoteSyncedFolder = {
 
 export type { RemoteSyncStatus } from '../../../backend/features/remote-sync/types';
 export type SyncConfig = {
-  retry: number;
   maxRetries: number;
 };
 
