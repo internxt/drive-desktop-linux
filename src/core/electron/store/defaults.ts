@@ -43,6 +43,10 @@ export const defaults: AppStore = {
   // Mail Bridge
   mailBridgeCredentials: '',
   mailBridgeStartOnLogin: false,
+
+  // VPN
+  vpnProxyApplied: false,
+  vpnSavedProxySettings: undefined,
 };
 
 export const fieldsToSave: Array<keyof AppStore> = [

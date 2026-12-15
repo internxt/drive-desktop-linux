@@ -2,6 +2,7 @@ import { app, ipcMain } from 'electron';
 import { logger } from '@internxt/drive-desktop-core/build/backend';
 import { stopVirtualDriveOnce } from '../../backend/features/virtual-drive/services/drive-folder/virtual-drive.service';
 import { stopMailBridge } from '../../backend/features/mail-bridge';
+import { stopVpnService } from '../../backend/features/vpn';
 import { stopAntivirus } from '../../backend/features/antivirus/stop-antivirus';
 
 export function registerQuitHandler() {
@@ -14,7 +15,7 @@ export function registerQuitHandler() {
 
     isQuitting = true;
     logger.debug({ msg: '[APP] quitting, stopping background services...' });
-    await Promise.all([stopMailBridge(), stopVirtualDriveOnce(), stopAntivirus()]);
+    await Promise.all([stopMailBridge(), stopVirtualDriveOnce(), stopAntivirus(), stopVpnService()]);
     logger.debug({ msg: '[APP] background services stopped, quitting' });
     app.quit();
   };

@@ -10,6 +10,9 @@ declare global {
       // Core API endpoints
       MAIL_API_URL?: string;
       MAIL_SERVER_PUBLIC_KEY?: string;
+      VPN_API_URL?: string;
+      VPN_PROXY_URL?: string;
+      VPN_IP_CHECK_URL?: string;
       NEW_DRIVE_URL: string;
       BRIDGE_URL: string;
       PAYMENTS_URL: string;

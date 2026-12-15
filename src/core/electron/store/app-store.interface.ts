@@ -1,3 +1,4 @@
+import type { SavedProxySetting } from '../../../backend/features/vpn/vpn.types';
 import { UserAvailableProducts, UserDto } from '@internxt/drive-desktop-core/build/backend';
 import { Language } from '../../../apps/shared/Locale/Language';
 import { ConfigTheme } from '../../../apps/shared/types/Theme';
@@ -67,4 +68,8 @@ export type AppStore = {
   // Mail Bridge
   mailBridgeCredentials: string;
   mailBridgeStartOnLogin: boolean;
+
+  // VPN, kept per machine because they describe this machine's proxy settings
+  vpnProxyApplied: boolean;
+  vpnSavedProxySettings?: SavedProxySetting[];
 };

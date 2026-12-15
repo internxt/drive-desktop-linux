@@ -13,6 +13,7 @@ import { startBackupsIfAvailable } from '../../backend/features/backup/start-bac
 import { resolveUserFileSizeLimit } from '../../backend/features/user/file-size-limit/resolve-user-file-size-limit';
 import { showMarketingNotifications } from '../../backend/features/marketing';
 import { setupMailBridgeIpc, startMailBridgeOnLogin } from '../../backend/features/mail-bridge';
+import { setupVpnIpc, startVpnService } from '../../backend/features/vpn';
 import { isClientUnsupported } from '../../backend/features/client-compatibility';
 import { registerBackupHandlers } from '../../backend/features/backup/register-backup-handlers';
 
@@ -34,6 +35,9 @@ async function onUserLoggedIn() {
 
     setupMailBridgeIpc();
     void startMailBridgeOnLogin();
+
+    startVpnService();
+    setupVpnIpc();
 
     getAuthWindow()?.hide();
 

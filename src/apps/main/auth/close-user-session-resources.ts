@@ -12,6 +12,7 @@ import { AntivirusScanService } from '../antivirus/AntivirusScanService';
 import { getAntivirusManager } from '../antivirus/antivirusManager';
 import { tryCatch } from '../../../shared/try-catch';
 import { clearMailBridgeIpc, stopMailBridge } from '../../../backend/features/mail-bridge';
+import { clearVpnIpc, stopVpnService } from '../../../backend/features/vpn';
 
 let closeUserSessionResourcesInFlight: Promise<void> | undefined;
 
@@ -39,6 +40,13 @@ async function executeCloseUserSessionResources() {
       },
       (error) =>
         logger.error({ tag: 'AUTH', msg: '[LOGOUT] Failed to run cleanup step', step: 'stop-mail-bridge', error }),
+    ),
+    tryCatch(
+      async () => {
+        clearVpnIpc();
+        await stopVpnService();
+      },
+      (error) => logger.error({ tag: 'AUTH', msg: '[LOGOUT] Failed to run cleanup step', step: 'stop-vpn', error }),
     ),
     tryCatch(TokenScheduler.cancelAll, (error) =>
       logger.error({

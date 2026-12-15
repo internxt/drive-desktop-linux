@@ -17,6 +17,9 @@ const schema: Schema<AppStore> = {
   mailBridgeCredentials: { type: 'string' },
   mailBridgeStartOnLogin: { type: 'boolean' },
 
+  vpnProxyApplied: { type: 'boolean' },
+  vpnSavedProxySettings: { type: 'array' },
+
   backupsEnabled: { type: 'boolean' },
   backgroundScanEnabled: { type: 'boolean' },
   backupInterval: { type: 'number' },
