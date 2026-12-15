@@ -18,6 +18,7 @@ vi.mock('../../../infra/sqlite/services/folder/create-or-update-folder-by-batch'
 }));
 import { RemoteSyncErrorHandler } from './RemoteSyncErrorHandler/RemoteSyncErrorHandler';
 import { RemoteSyncManager } from './RemoteSyncManager';
+import { getRemoteSyncStatus, resetRemoteSync } from '../../../backend/features/remote-sync';
 import { DriveServerError } from '../../../infra/drive-server/drive-server.error';
 import { driveServerClient } from '../../../infra/drive-server/client/drive-server.client.instance';
 import { DatabaseCollectionAdapter } from '../database/adapters/base';
@@ -51,6 +52,7 @@ describe('RemoteSyncManager', () => {
   inMemorySyncedFoldersCollection.getLastUpdated = () => Promise.resolve({ success: false, result: null });
 
   beforeEach(() => {
+    resetRemoteSync();
     errorHandler = new RemoteSyncErrorHandler();
 
     sut = new RemoteSyncManager(
@@ -77,7 +79,7 @@ describe('RemoteSyncManager', () => {
       await sut.startRemoteSync();
 
       expect(mockedGet).toHaveBeenCalledTimes(6);
-      expect(sut.getSyncStatus()).toBe('SYNC_FAILED');
+      expect(getRemoteSyncStatus()).toBe('SYNC_FAILED');
     });
 
     it('should synchronize folders before files sequentially', async () => {
@@ -97,7 +99,7 @@ describe('RemoteSyncManager', () => {
       await sut.startRemoteSync();
 
       expect(callOrder).toStrictEqual(['folders', 'files']);
-      expect(sut.getSyncStatus()).toBe('SYNCED');
+      expect(getRemoteSyncStatus()).toBe('SYNCED');
     });
 
     it('should omit status for folders during incremental sync with checkpoint', async () => {
@@ -120,7 +122,7 @@ describe('RemoteSyncManager', () => {
 
       expect(folderQueries).toHaveLength(1);
       expect(folderQueries[0]?.status).toBeUndefined();
-      expect(sut.getSyncStatus()).toBe('SYNCED');
+      expect(getRemoteSyncStatus()).toBe('SYNCED');
     });
   });
 });

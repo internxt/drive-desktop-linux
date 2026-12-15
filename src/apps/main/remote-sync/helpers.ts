@@ -29,7 +29,6 @@ export type RemoteSyncedFolder = {
   status: DriveItemStatus;
 };
 
-export type RemoteSyncStatus = 'IDLE' | 'SYNCED' | 'SYNCING' | 'SYNC_FAILED';
 export type SyncConfig = {
   retry: number;
   maxRetries: number;

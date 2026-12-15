@@ -31,6 +31,7 @@ import { DatabaseCollectionAdapter } from '../../../apps/main/database/adapters/
 import { DriveFile } from '../../../apps/main/database/entities/DriveFile';
 import { DriveFolder } from '../../../apps/main/database/entities/DriveFolder';
 import { DriveServerError } from '../../../infra/drive-server/drive-server.error';
+import { getRemoteSyncStatus, resetRemoteSync } from '.';
 
 const mockedGet = vi.mocked(driveServerClient.GET as unknown as (...args: unknown[]) => Promise<unknown>);
 const mockedCreateOrUpdateFileByBatch = vi.mocked(createOrUpdateFileByBatch);
@@ -45,6 +46,7 @@ describe('remote-sync-race-conditions', () => {
   let errorHandler: RemoteSyncErrorHandler;
 
   beforeEach(() => {
+    resetRemoteSync();
     vi.clearAllMocks();
     mockedGetFreshDirectoryStates.mockResolvedValue(new Map());
     mockedInvalidate.mockResolvedValue(undefined);
@@ -97,7 +99,7 @@ describe('remote-sync-race-conditions', () => {
 
       await Promise.all([firstSync, secondSync]);
 
-      expect(sut.getSyncStatus()).toBe('SYNCED');
+      expect(getRemoteSyncStatus()).toBe('SYNCED');
       expect(mockedGet).toHaveBeenCalledTimes(2);
     });
   });
@@ -220,7 +222,7 @@ describe('remote-sync-race-conditions', () => {
       await sut.startRemoteSync();
 
       expect(folderAttempts).toBe(2);
-      expect(sut.getSyncStatus()).toBe('SYNCED');
+      expect(getRemoteSyncStatus()).toBe('SYNCED');
     });
 
     it('sets status to SYNC_FAILED when all retries are exhausted', async () => {
@@ -228,7 +230,7 @@ describe('remote-sync-race-conditions', () => {
 
       await sut.startRemoteSync();
 
-      expect(sut.getSyncStatus()).toBe('SYNC_FAILED');
+      expect(getRemoteSyncStatus()).toBe('SYNC_FAILED');
     });
   });
 });
