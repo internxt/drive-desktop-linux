@@ -10,6 +10,7 @@ describe('useUserAvailableProducts', () => {
     antivirus: false,
     cleaner: true,
     mail: false,
+    vpn: false,
   };
   const loggerErrorMock = vi.mocked(window.electron.logger.error);
 
@@ -63,6 +64,7 @@ describe('useUserAvailableProducts', () => {
       antivirus: true,
       cleaner: false,
       mail: false,
+      vpn: false,
     };
 
     act(() => {

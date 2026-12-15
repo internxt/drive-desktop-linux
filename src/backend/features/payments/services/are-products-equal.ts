@@ -12,6 +12,7 @@ export function areProductsEqual({ stored, fetched }: Props) {
     stored.antivirus === fetched.antivirus &&
     stored.backups === fetched.backups &&
     stored.cleaner === fetched.cleaner &&
-    stored.mail === fetched.mail
+    stored.mail === fetched.mail &&
+    stored.vpn === fetched.vpn
   );
 }
