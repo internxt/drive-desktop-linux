@@ -176,6 +176,50 @@ describe('tray-setup', () => {
     call(trayMenuInstance.setState).toBe('IDLE');
   });
 
+  it('should show the VPN alert over idle and syncing while the VPN has an error', async () => {
+    // Given
+    const traySetup = await importTraySetup();
+    traySetup.setupTrayIcon();
+    traySetup.resetTrayStatus('IDLE');
+    trayMenuInstance.setState.mockClear();
+
+    // When
+    traySetup.setVpnTrayError(true);
+    traySetup.setTrayStatus('SYNCING');
+
+    // Then
+    calls(trayMenuInstance.setState).toStrictEqual(['VPN_ALERT', 'VPN_ALERT']);
+  });
+
+  it('should keep the sync alert while the VPN has an error', async () => {
+    // Given
+    const traySetup = await importTraySetup();
+    traySetup.setupTrayIcon();
+    traySetup.setVpnTrayError(true);
+    trayMenuInstance.setState.mockClear();
+
+    // When
+    traySetup.setTrayStatus('ALERT');
+
+    // Then
+    call(trayMenuInstance.setState).toBe('ALERT');
+  });
+
+  it('should return to the sync status once the VPN error clears', async () => {
+    // Given
+    const traySetup = await importTraySetup();
+    traySetup.setupTrayIcon();
+    traySetup.resetTrayStatus('IDLE');
+    traySetup.setVpnTrayError(true);
+    trayMenuInstance.setState.mockClear();
+
+    // When
+    traySetup.setVpnTrayError(false);
+
+    // Then
+    call(trayMenuInstance.setState).toBe('IDLE');
+  });
+
   it('resetTrayStatus should force IDLE regardless of active sync count', async () => {
     // Given
     const traySetup = await importTraySetup();

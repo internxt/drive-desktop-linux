@@ -11,6 +11,7 @@ import { Result } from '@internxt/drive-desktop-core/build/common/result';
 import configStore from '../../../../apps/main/config';
 import { getCredentials } from '../../../../apps/main/auth/get-credentials';
 import { broadcastToWindows } from '../../../../apps/main/windows';
+import { setVpnTrayError } from '../../../../apps/main/tray/tray-setup';
 import { getVpnConfig } from '../config/get-vpn-config';
 import { vpnProxyState, vpnSavedProxySettings } from '../config/vpn-stores';
 import { createLinuxSystemProxy } from './system-proxy/create-linux-system-proxy';
@@ -32,7 +33,7 @@ export function startVpnService() {
     getToken: () => getCredentials().newToken,
     systemProxy: getSystemProxy(),
     proxyState: vpnProxyState,
-    onStatusChanged: broadcastVpnStatus,
+    onStatusChanged: onVpnStatusChanged,
     onError: reportVpnError,
   });
 }
@@ -46,6 +47,7 @@ export async function stopVpnService() {
   const current = service;
   service = undefined;
   await current?.disconnect();
+  setVpnTrayError(false);
 }
 
 export async function recoverVpnSystemProxyOnStartup() {
@@ -62,10 +64,12 @@ function getSystemProxy() {
   });
 }
 
-function broadcastVpnStatus(status: VpnStatus) {
+function onVpnStatusChanged(status: VpnStatus) {
+  if (status.status === 'connecting' || status.status === 'connected') setVpnTrayError(false);
   broadcastToWindows(VPN_IPC_CHANNELS.statusChanged, status);
 }
 
 function reportVpnError(error: VpnError) {
   logger.error({ msg: '[VPN] Error', code: error.code, error });
+  setVpnTrayError(true);
 }

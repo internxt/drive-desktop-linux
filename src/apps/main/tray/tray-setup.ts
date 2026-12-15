@@ -18,6 +18,8 @@ let removeMainI18nListener: (() => void) | null = null;
 // The tray only transitions to IDLE when this counter reaches zero, preventing
 // rapid icon flickering when many files are synced concurrently.
 let activeSyncCount = 0;
+let lastStatus: TrayMenuState = 'LOADING';
+let hasVpnError = false;
 
 export function getTray() {
   return tray;
@@ -29,10 +31,23 @@ export function getTray() {
  * tray exists, and later sync status or login updates would otherwise replace it with IDLE or SYNCING.
  */
 function setState(status: TrayMenuState) {
-  tray?.setState(isClientUnsupported() ? 'ALERT' : status);
+  lastStatus = status;
+  tray?.setState(getVisibleState(status));
 }
 
-export function setTrayStatus(status: Exclude<TrayMenuState, 'LOADING'>) {
+/** A VPN error stays visible over sync activity until the VPN connects again; sync issues keep their own alert. */
+function getVisibleState(status: TrayMenuState): TrayMenuState {
+  if (isClientUnsupported()) return 'ALERT';
+  if (hasVpnError && (status === 'IDLE' || status === 'SYNCING')) return 'VPN_ALERT';
+  return status;
+}
+
+export function setVpnTrayError(hasError: boolean) {
+  hasVpnError = hasError;
+  setState(lastStatus);
+}
+
+export function setTrayStatus(status: Exclude<TrayMenuState, 'LOADING' | 'VPN_ALERT'>) {
   if (status === 'SYNCING') {
     activeSyncCount++;
     setState('SYNCING');
