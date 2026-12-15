@@ -11,7 +11,7 @@ import * as configStoreModule from '../../apps/main/config';
 import * as trayModule from '../../apps/main/tray/tray-setup';
 import * as onboardingModule from '../../apps/main/windows/onboarding';
 import * as themeModule from '../theme';
-import * as antivirusModule from '../../apps/main/background-processes/antivirus/try-setup-antivirus-ipc-and-initialize';
+import * as antivirusManagerModule from '../../apps/main/antivirus/antivirusManager';
 import * as paymentsModule from '../../backend/features/payments/services/get-user-available-products-and-store';
 import * as backupStartModule from '../../backend/features/backup/start-backups-if-available';
 import * as fileSizeLimitModule from '../../backend/features/user/file-size-limit/resolve-user-file-size-limit';
@@ -57,8 +57,8 @@ vi.mock('../theme', () => ({
   getTheme: vi.fn(),
 }));
 
-vi.mock('../../apps/main/background-processes/antivirus/try-setup-antivirus-ipc-and-initialize', () => ({
-  trySetupAntivirusIpcAndInitialize: vi.fn(),
+vi.mock('../../apps/main/antivirus/antivirusManager', () => ({
+  getAntivirusManager: vi.fn(),
 }));
 
 vi.mock('../../backend/features/payments/services/get-user-available-products-and-store', () => ({
@@ -90,7 +90,8 @@ describe('register-session-event-handlers', () => {
   const resetTrayStatusSpy = partialSpyOn(trayModule, 'resetTrayStatus');
   const openOnboardingWindowSpy = partialSpyOn(onboardingModule, 'openOnboardingWindow');
   const getThemeSpy = partialSpyOn(themeModule, 'getTheme');
-  const trySetupAntivirusSpy = partialSpyOn(antivirusModule, 'trySetupAntivirusIpcAndInitialize');
+  const getAntivirusManagerSpy = partialSpyOn(antivirusManagerModule, 'getAntivirusManager');
+  const initializeAntivirusMock = vi.fn();
   const getUserAvailableProductsAndStoreSpy = partialSpyOn(paymentsModule, 'getUserAvailableProductsAndStore');
   const startBackupsIfAvailableSpy = partialSpyOn(backupStartModule, 'startBackupsIfAvailable');
   const resolveUserFileSizeLimitSpy = partialSpyOn(fileSizeLimitModule, 'resolveUserFileSizeLimit');
@@ -106,7 +107,8 @@ describe('register-session-event-handlers', () => {
     resetTrayStatusSpy.mockImplementation(() => undefined);
     openOnboardingWindowSpy.mockImplementation(() => undefined);
     getThemeSpy.mockImplementation(() => ({}) as never);
-    trySetupAntivirusSpy.mockResolvedValue(undefined);
+    initializeAntivirusMock.mockResolvedValue(undefined);
+    getAntivirusManagerSpy.mockReturnValue({ initialize: initializeAntivirusMock } as never);
     getUserAvailableProductsAndStoreSpy.mockResolvedValue(undefined);
     startBackupsIfAvailableSpy.mockResolvedValue(undefined);
     resolveUserFileSizeLimitSpy.mockResolvedValue({} as never);
@@ -134,7 +136,7 @@ describe('register-session-event-handlers', () => {
     expect(getThemeSpy).toHaveBeenCalledTimes(1);
     expect(resetTrayStatusSpy).toHaveBeenCalledWith('IDLE');
     expect(openOnboardingWindowSpy).toHaveBeenCalledTimes(1);
-    expect(trySetupAntivirusSpy).toHaveBeenCalledTimes(1);
+    expect(initializeAntivirusMock).toHaveBeenCalledTimes(1);
     expect(showMarketingNotificationsSpy).toHaveBeenCalledTimes(1);
   });
 
