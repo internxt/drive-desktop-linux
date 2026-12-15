@@ -21,8 +21,6 @@ export const remoteSyncManager = new RemoteSyncManager(
   {
     fetchFilesLimitPerRequest: DEFAULT_FETCH_LIMIT,
     fetchFoldersLimitPerRequest: DEFAULT_FETCH_LIMIT,
-    syncFiles: true,
-    syncFolders: true,
   },
   errorHandler,
 );
