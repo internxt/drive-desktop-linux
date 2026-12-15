@@ -1,5 +1,5 @@
 import { logger } from '@internxt/drive-desktop-core/build/backend';
-import { RemoteSyncStatus, SyncConfig, rewind, SIX_HOURS_IN_MILLISECONDS } from './helpers';
+import { SyncConfig, rewind, SIX_HOURS_IN_MILLISECONDS } from './helpers';
 import { DatabaseCollectionAdapter } from '../database/adapters/base';
 import { DriveFolder } from '../database/entities/DriveFolder';
 import { DriveFile } from '../database/entities/DriveFile';
@@ -7,7 +7,7 @@ import { Nullable } from '../../shared/types/Nullable';
 import { RemoteSyncErrorHandler } from './RemoteSyncErrorHandler/RemoteSyncErrorHandler';
 import { syncRemoteFiles as syncFiles } from '../../../backend/features/remote-sync/sync-remote-files';
 import { syncRemoteFolders as syncFolders } from '../../../backend/features/remote-sync/sync-remote-folders';
-import { getRemoteSyncStatus, setRemoteSyncStatus } from '../../../backend/features/remote-sync';
+import { getRemoteSyncStatus, setRemoteSyncStatus, type RemoteSyncStatus } from '../../../backend/features/remote-sync';
 
 export class RemoteSyncManager {
   private foldersSyncStatus: RemoteSyncStatus = 'IDLE';
