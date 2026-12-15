@@ -117,6 +117,15 @@ describe('ItemsSection', () => {
     expect(window.electron.openSettingsWindow).toHaveBeenCalledOnce();
   });
 
+  it('opens the VPN settings section when VPN is clicked', () => {
+    render(<ItemsSection {...defaultProps} />);
+
+    const vpnButton = screen.getByText('widget.header.dropdown.vpn').closest('button')!;
+    fireEvent.click(vpnButton);
+
+    expect(window.electron.openSettingsWindow).toHaveBeenCalledWith('VPN');
+  });
+
   it('opens process issues window when issues is clicked', () => {
     render(<ItemsSection {...defaultProps} />);
 

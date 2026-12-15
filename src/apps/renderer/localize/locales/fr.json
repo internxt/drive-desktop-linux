@@ -63,7 +63,8 @@
         "cleaner": "Cleaner",
         "new": "Nouveau",
         "sync": "Synchroniser",
-        "mailBridge": "Mail Bridge"
+        "mailBridge": "Mail Bridge",
+        "vpn": "VPN"
       }
     },
     "body": {
@@ -132,7 +133,8 @@
         "BACKUPS": "Sauvegardes",
         "ANTIVIRUS": "Antivirus",
         "CLEANER": "Cleaner",
-        "MAIL_BRIDGE": "Mail Bridge"
+        "MAIL_BRIDGE": "Mail Bridge",
+        "VPN": "VPN"
       }
     },
     "general": {
@@ -578,6 +580,50 @@
         "cancel": "Annuler",
         "save": "Enregistrer les modifications"
       }
+    }
+  },
+  "vpn": {
+    "lockedView": {
+      "title": "Le VPN n’est pas inclus dans votre forfait",
+      "description": "Le VPN fait transiter votre trafic par les serveurs d’Internxt : les sites voient une adresse IP Internxt au lieu de la vôtre. Votre forfait actuel ne l’inclut pas encore.",
+      "features": {
+        "hideIp": {
+          "title": "Masquez votre IP",
+          "description": "Les sites voient une adresse Internxt."
+        },
+        "chooseCountry": {
+          "title": "Choisissez un pays",
+          "description": "Naviguez depuis un autre endroit."
+        },
+        "noExtraApp": {
+          "title": "Aucune autre app",
+          "description": "Connectez-vous depuis Internxt Drive."
+        }
+      },
+      "upgradePlan": "Améliorer le forfait",
+      "comparePlans": "Comparer les forfaits"
+    },
+    "locationPicker": {
+      "title": "Emplacement"
+    },
+    "disconnectedView": {
+      "title": "Le VPN est désactivé",
+      "description": "Faites transiter le trafic de votre appareil par les serveurs d’Internxt pour masquer votre adresse IP et naviguer depuis un autre pays.",
+      "connect": "Se connecter",
+      "connecting": "Connexion…"
+    },
+    "connectedView": {
+      "title": "Connecté à {{country}}",
+      "disconnect": "Se déconnecter",
+      "ipAddress": "Adresse IP",
+      "timeConnected": "Temps de connexion"
+    },
+    "interruptedView": {
+      "title": "Le VPN s'est déconnecté de manière inattendue",
+      "description": "Votre connexion n'est plus protégée. Reconnectez-vous.",
+      "retry": "Réessayer",
+      "viewIssues": "Voir les erreurs",
+      "contactSupport": "Contacter le support"
     }
   }
 }

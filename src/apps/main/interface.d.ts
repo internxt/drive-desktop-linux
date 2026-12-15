@@ -95,7 +95,9 @@ export interface IElectronAPI {
 
   openLogs(): void;
 
-  openSettingsWindow(section?: 'BACKUPS' | 'GENERAL' | 'ACCOUNT' | 'ANTIVIRUS' | 'CLEANER' | 'MAIL_BRIDGE'): void;
+  openSettingsWindow(
+    section?: 'BACKUPS' | 'GENERAL' | 'ACCOUNT' | 'ANTIVIRUS' | 'CLEANER' | 'MAIL_BRIDGE' | 'VPN',
+  ): void;
 
   logout(): void;
 
