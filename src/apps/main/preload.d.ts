@@ -59,7 +59,7 @@ declare interface Window {
 
     getUser(): Promise<ReturnType<typeof import('../../backend/features/auth/user-session').getUser>>;
 
-    openProcessIssuesWindow(): void;
+    openProcessIssuesWindow(section?: 'virtualDrive' | 'app' | 'backups' | 'vpn'): void;
 
     openLogs(): void;
 

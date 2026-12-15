@@ -7,8 +7,10 @@ import isDev from '../../../core/isDev/isDev';
 let processIssuesWindow: BrowserWindow | null = null;
 export const getProcessIssuesWindow = () => (processIssuesWindow?.isDestroyed() ? null : processIssuesWindow);
 
-async function openProcessIssuesWindow() {
+async function openProcessIssuesWindow(section?: string) {
+  const url = resolveHtmlPath('process-issues', section ? `section=${section}` : undefined);
   if (processIssuesWindow) {
+    if (section) void processIssuesWindow.loadURL(url);
     processIssuesWindow.focus();
 
     return;
@@ -28,7 +30,7 @@ async function openProcessIssuesWindow() {
     maximizable: false,
   });
 
-  processIssuesWindow.loadURL(resolveHtmlPath('process-issues'));
+  processIssuesWindow.loadURL(url);
 
   processIssuesWindow.on('ready-to-show', () => {
     processIssuesWindow?.show();
@@ -41,7 +43,7 @@ async function openProcessIssuesWindow() {
   setUpCommonWindowHandlers(processIssuesWindow);
 }
 
-ipcMain.on('open-process-issues-window', openProcessIssuesWindow);
+ipcMain.on('open-process-issues-window', (_, section?: string) => openProcessIssuesWindow(section));
 ipcMain.handle('open-process-issues-window', async () => {
   await openProcessIssuesWindow();
 
