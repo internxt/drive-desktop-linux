@@ -34,7 +34,7 @@ export class AntivirusManager {
    */
   private isAntivirusAvailable(): boolean {
     if (!isAntivirusEnabled()) {
-      logger.debug({ tag: 'ANTIVIRUS', msg: '[ANTIVIRUS_MANAGER] Antivirus is disabled (ENABLE_ANTIVIRUS=false)' });
+      logger.debug({ tag: 'ANTIVIRUS', msg: '[ANTIVIRUS_MANAGER] Antivirus is disabled when running from source' });
       return false;
     }
 
