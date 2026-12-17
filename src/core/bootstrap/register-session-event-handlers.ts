@@ -7,7 +7,7 @@ import configStore from '../../apps/main/config';
 import { getTray, resetTrayStatus } from '../../apps/main/tray/tray-setup';
 import { openOnboardingWindow } from '../../apps/main/windows/onboarding';
 import { getTheme } from '../theme';
-import { trySetupAntivirusIpcAndInitialize } from '../../apps/main/background-processes/antivirus/try-setup-antivirus-ipc-and-initialize';
+import { getAntivirusManager } from '../../apps/main/antivirus/antivirusManager';
 import { getUserAvailableProductsAndStore } from '../../backend/features/payments/services/get-user-available-products-and-store';
 import { startBackupsIfAvailable } from '../../backend/features/backup/start-backups-if-available';
 import { resolveUserFileSizeLimit } from '../../backend/features/user/file-size-limit/resolve-user-file-size-limit';
@@ -61,7 +61,7 @@ async function onUserLoggedIn() {
       widget.show();
     }
     await resolveUserFileSizeLimit({ signal: AbortSignal.timeout(10_000) });
-    await trySetupAntivirusIpcAndInitialize();
+    await getAntivirusManager().initialize();
     void showMarketingNotifications();
   } catch (error) {
     logger.error({

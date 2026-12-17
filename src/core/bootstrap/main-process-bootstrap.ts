@@ -5,6 +5,7 @@ import { registerProcessHandlers } from './register-process-handlers';
 import { registerSecondInstanceFlow } from './register-second-instance-flow';
 import { registerSessionEventHandlers } from './register-session-event-handlers';
 import { registerBackupHandlers } from '../../backend/features/backup/register-backup-handlers';
+import { setupAntivirusIpc } from '../../apps/main/background-processes/antivirus/setupAntivirusIPC';
 import { registerClientCompatibilityHandlers } from '../../backend/features/client-compatibility/register-client-compatibility-handlers';
 
 export function bootstrapMainProcess() {
@@ -12,6 +13,7 @@ export function bootstrapMainProcess() {
   registerClientCompatibilityHandlers();
   registerMainIpcHandlers();
   registerBackupHandlers();
+  setupAntivirusIpc();
   registerAppReadyFlow();
   registerSecondInstanceFlow();
   registerSessionEventHandlers();

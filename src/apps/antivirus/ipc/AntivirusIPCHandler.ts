@@ -5,6 +5,7 @@ import { getMultiplePathsFromDialog } from '../../../core/utils/get-multiple-pat
 import { AntivirusScanService } from '../../main/antivirus/AntivirusScanService';
 import { getAntivirusManager } from '../../main/antivirus/antivirusManager';
 import configStore from '../../main/config';
+import { isAntivirusEnabled } from '../../../backend/features/antivirus';
 
 export class AntivirusIPCHandler {
   public setupHandlers(): void {
@@ -25,7 +26,7 @@ export class AntivirusIPCHandler {
     AntivirusIPCMain.handle('antivirus:is-available', async () => {
       try {
         const availableProducts = configStore.get('availableUserProducts');
-        return !!availableProducts?.antivirus;
+        return isAntivirusEnabled() && !!availableProducts?.antivirus;
       } catch (error) {
         logger.error({
           tag: 'ANTIVIRUS',
