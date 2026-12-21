@@ -45,10 +45,8 @@ vi.mock('../database/collections/DriveFolderCollection', () => ({
   },
 }));
 
-vi.mock('./RemoteSyncManager', () => ({
-  RemoteSyncManager: vi.fn(function RemoteSyncManagerMock(this: { startRemoteSync: typeof startRemoteSyncMock }) {
-    this.startRemoteSync = startRemoteSyncMock;
-  }),
+vi.mock('../../../backend/features/remote-sync', () => ({
+  syncRemoteChanges: startRemoteSyncMock,
 }));
 
 let serviceModule: typeof import('./service');
@@ -78,7 +76,7 @@ describe('remote sync service', () => {
     serviceModule = await import('./service');
   });
 
-  it('should start the remote sync through the manager', async () => {
+  it('should start the remote sync', async () => {
     await serviceModule.startRemoteSync();
 
     expect(startRemoteSyncMock).toHaveBeenCalledTimes(1);
