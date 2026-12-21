@@ -1,7 +1,7 @@
 import { EventEmitter } from 'events';
 import { ProgressData } from './antivirus/types';
 import { ClientCompatibilityState, UserAvailableProducts } from '@internxt/drive-desktop-core/build/backend';
-import type { RemoteSyncStatus } from '../../backend/features/remote-sync/types';
+import type { RemoteSyncStatus } from '../../backend/features/remote-sync';
 
 interface Events {
   APP_IS_READY: () => void;
