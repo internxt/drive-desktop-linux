@@ -30,7 +30,6 @@ export type RemoteSyncedFolder = {
 };
 
 export type SyncConfig = {
-  retry: number;
   maxRetries: number;
 };
 
