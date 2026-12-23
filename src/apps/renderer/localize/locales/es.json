@@ -461,7 +461,8 @@
         "syncing": "Sincronizacion en curso",
         "idle": "Internxt {{version}}",
         "alert": "Hay algunos problemas con tu sincronizacion",
-        "loading": "Cargando Internxt..."
+        "loading": "Cargando Internxt...",
+        "vpnAlert": "VPN: error de conexión"
       }
     }
   },

@@ -89,6 +89,18 @@ describe('tray-menu', () => {
     expect(onClick).toBeCalled();
   });
 
+  it('should use the alert icon and the VPN tooltip for the VPN alert', () => {
+    // Given
+    const trayMenu = new TrayMenu('/icons', vi.fn().mockResolvedValue(undefined), vi.fn());
+
+    // When
+    trayMenu.setState('VPN_ALERT');
+
+    // Then
+    expect(createFromPathMock).toBeCalledWith('/icons/alert.png');
+    expect(trayInstance.setToolTip).toBeCalledWith('VPN: connection error');
+  });
+
   it('should update the tooltip for idle state', () => {
     // Given
     const trayMenu = new TrayMenu('/icons', vi.fn().mockResolvedValue(undefined), vi.fn());

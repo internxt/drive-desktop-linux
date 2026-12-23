@@ -26,7 +26,8 @@ export class TrayMenu {
   }
 
   getIconPath(state: TrayMenuState) {
-    return path.join(this.iconsPath, `${state.toLowerCase()}.png`);
+    const icon = state === 'VPN_ALERT' ? 'alert' : state.toLowerCase();
+    return path.join(this.iconsPath, `${icon}.png`);
   }
 
   setState(state: TrayMenuState) {
@@ -96,6 +97,10 @@ export class TrayMenu {
       LOADING: translateMain({
         key: 'main.tray.tooltip.loading',
         defaultValue: 'Loading Internxt...',
+      }),
+      VPN_ALERT: translateMain({
+        key: 'main.tray.tooltip.vpnAlert',
+        defaultValue: 'VPN: connection error',
       }),
     };
 

@@ -6,6 +6,7 @@ import { partialSpyOn } from '../../../../../tests/vitest/utils.helper';
 import { loggerMock } from '../../../../../tests/vitest/mocks.helper';
 import * as getVpnConfigModule from '../config/get-vpn-config';
 import * as fetchVpnUserZonesModule from './api/fetch-vpn-user-zones';
+import * as traySetupModule from '../../../../apps/main/tray/tray-setup';
 import { getVpnService, recoverVpnSystemProxyOnStartup, startVpnService, stopVpnService } from './vpn.service';
 
 describe('vpn.service', () => {
@@ -14,6 +15,7 @@ describe('vpn.service', () => {
   const recoverMock = partialSpyOn(coreBackend, 'recoverVpnSystemProxy');
   const configGetMock = partialSpyOn(configStore, 'get');
   const fetchVpnUserZonesMock = partialSpyOn(fetchVpnUserZonesModule, 'fetchVpnUserZones');
+  const setVpnTrayErrorMock = partialSpyOn(traySetupModule, 'setVpnTrayError');
   const service = { disconnect: vi.fn(), connect: vi.fn(), getLocations: vi.fn(), getStatus: vi.fn() };
 
   beforeEach(async () => {
@@ -84,5 +86,16 @@ describe('vpn.service', () => {
     await recoverVpnSystemProxyOnStartup();
     // Then
     expect(loggerMock.error).toHaveBeenCalledWith(expect.objectContaining({ code: 'system-proxy-failed' }));
+    expect(setVpnTrayErrorMock).toHaveBeenCalledWith(true);
+  });
+
+  it('clears the tray error once the VPN connects again', () => {
+    // Given
+    startVpnService();
+    const { onStatusChanged } = createVpnServiceMock.mock.calls[0]![0];
+    // When
+    onStatusChanged({ status: 'connected', location: { zone: 'FR', countryCode: 'FR' }, connectedAt: 1 });
+    // Then
+    expect(setVpnTrayErrorMock).toHaveBeenCalledWith(false);
   });
 });
