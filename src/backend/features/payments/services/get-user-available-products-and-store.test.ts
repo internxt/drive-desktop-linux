@@ -14,6 +14,7 @@ const fetchedProducts: UserAvailableProducts = {
   backups: true,
   cleaner: false,
   mail: false,
+  vpn: false,
 };
 
 describe('getUserAvailableProductsAndStore', () => {
@@ -69,6 +70,7 @@ describe('getUserAvailableProductsAndStore', () => {
       backups: false,
       cleaner: false,
       mail: false,
+      vpn: false,
     };
     configGetMock.mockReturnValue(storedProducts);
     getUserAvailableProductsMock.mockResolvedValue(fetchedProducts);

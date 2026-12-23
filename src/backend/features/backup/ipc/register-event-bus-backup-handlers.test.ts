@@ -42,6 +42,7 @@ describe('registerEventBusBackupHandlers', () => {
       backups: true,
       cleaner: false,
       mail: false,
+      vpn: false,
     };
 
     const mockProductsWithoutBackups: UserAvailableProducts = {
@@ -49,6 +50,7 @@ describe('registerEventBusBackupHandlers', () => {
       backups: false,
       cleaner: false,
       mail: false,
+      vpn: false,
     };
 
     it('should call startBackupsIfAvailable when products have backups enabled', () => {
