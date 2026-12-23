@@ -470,6 +470,14 @@
         "loading": "Loading Internxt...",
         "vpnAlert": "VPN: connection error"
       }
+    },
+    "vpn": {
+      "notification": {
+        "interrupted": {
+          "title": "VPN disconnected",
+          "body": "Your traffic is no longer going through the VPN."
+        }
+      }
     }
   },
   "mailBridge": {

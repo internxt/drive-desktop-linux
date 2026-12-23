@@ -3,11 +3,11 @@ import { Result } from '@internxt/drive-desktop-core/build/common/result';
 import configStore from '../../../../apps/main/config';
 import * as getCredentialsModule from '../../../../apps/main/auth/get-credentials';
 import { partialSpyOn } from '../../../../../tests/vitest/utils.helper';
-import { loggerMock } from '../../../../../tests/vitest/mocks.helper';
 import * as getVpnConfigModule from '../config/get-vpn-config';
 import * as fetchVpnUserZonesModule from './api/fetch-vpn-user-zones';
 import * as traySetupModule from '../../../../apps/main/tray/tray-setup';
 import * as vpnIssuesModule from '../issues/vpn-issues';
+import * as notificationModule from '../notifications/show-vpn-interrupted-notification';
 import { getVpnService, recoverVpnSystemProxyOnStartup, startVpnService, stopVpnService } from './vpn.service';
 
 describe('vpn.service', () => {
@@ -19,6 +19,7 @@ describe('vpn.service', () => {
   const setVpnTrayErrorMock = partialSpyOn(traySetupModule, 'setVpnTrayError');
   const addVpnIssueMock = partialSpyOn(vpnIssuesModule, 'addVpnIssue');
   const clearVpnIssuesMock = partialSpyOn(vpnIssuesModule, 'clearVpnIssues');
+  const showNotificationMock = partialSpyOn(notificationModule, 'showVpnInterruptedNotification');
   const service = { disconnect: vi.fn(), connect: vi.fn(), getLocations: vi.fn(), getStatus: vi.fn() };
 
   beforeEach(async () => {
@@ -83,13 +84,12 @@ describe('vpn.service', () => {
     expect(clearVpnIssuesMock).toHaveBeenCalled();
   });
 
-  it('logs a system proxy that cannot be recovered on startup', async () => {
+  it('reports a system proxy that cannot be recovered on startup', async () => {
     // Given
     recoverMock.mockResolvedValue(Result.err(new coreBackend.VpnError('system-proxy-failed', 'gsettings failed')));
     // When
     await recoverVpnSystemProxyOnStartup();
     // Then
-    expect(loggerMock.error).toHaveBeenCalledWith(expect.objectContaining({ code: 'system-proxy-failed' }));
     expect(setVpnTrayErrorMock).toHaveBeenCalledWith(true);
     expect(addVpnIssueMock).toHaveBeenCalledWith(expect.objectContaining({ code: 'system-proxy-failed' }));
   });
@@ -102,5 +102,25 @@ describe('vpn.service', () => {
     onStatusChanged({ status: 'connected', location: { zone: 'FR', countryCode: 'FR' }, connectedAt: 1 });
     // Then
     expect(setVpnTrayErrorMock).toHaveBeenCalledWith(false);
+  });
+
+  it('shows the native notification when the connection is interrupted', () => {
+    // Given
+    startVpnService();
+    const { onStatusChanged } = createVpnServiceMock.mock.calls[0]![0];
+    // When
+    onStatusChanged({ status: 'interrupted', location: { zone: 'FR', countryCode: 'FR' } });
+    // Then
+    expect(showNotificationMock).toHaveBeenCalledOnce();
+  });
+
+  it('does not show the native notification when the connection fails to start', () => {
+    // Given
+    startVpnService();
+    const { onStatusChanged } = createVpnServiceMock.mock.calls[0]![0];
+    // When
+    onStatusChanged({ status: 'disconnected' });
+    // Then
+    expect(showNotificationMock).not.toHaveBeenCalled();
   });
 });

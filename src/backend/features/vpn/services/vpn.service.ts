@@ -13,6 +13,7 @@ import { getCredentials } from '../../../../apps/main/auth/get-credentials';
 import { broadcastToWindows } from '../../../../apps/main/windows';
 import { setVpnTrayError } from '../../../../apps/main/tray/tray-setup';
 import { addVpnIssue, clearVpnIssues } from '../issues/vpn-issues';
+import { showVpnInterruptedNotification } from '../notifications/show-vpn-interrupted-notification';
 import { getVpnConfig } from '../config/get-vpn-config';
 import { vpnProxyState, vpnSavedProxySettings } from '../config/vpn-stores';
 import { createLinuxSystemProxy } from './system-proxy/create-linux-system-proxy';
@@ -23,7 +24,7 @@ let service: VpnService | undefined;
 export function startVpnService() {
   const config = getVpnConfig();
   if (!config) {
-    logger.warn({ msg: '[VPN] Not configured in this build' });
+    logger.warn({ tag: 'VPN', msg: 'Not configured in this build' });
     return;
   }
   const { vpnApiUrl, proxyUrl, ipCheckUrl } = config;
@@ -54,8 +55,9 @@ export async function stopVpnService() {
 
 export async function recoverVpnSystemProxyOnStartup() {
   const recovered = await recoverVpnSystemProxy({ systemProxy: getSystemProxy(), proxyState: vpnProxyState });
-  if (Result.isError(recovered)) reportVpnError(recovered.error);
-  else if (recovered.data) logger.debug({ msg: '[VPN] Cleared a system proxy left by a previous session' });
+  if (Result.isError(recovered)) {
+    reportVpnError(recovered.error);
+  }
 }
 
 function getSystemProxy() {
@@ -67,12 +69,17 @@ function getSystemProxy() {
 }
 
 function onVpnStatusChanged(status: VpnStatus) {
-  if (status.status === 'connecting' || status.status === 'connected') setVpnTrayError(false);
+  if (status.status === 'connecting' || status.status === 'connected') {
+    setVpnTrayError(false);
+  }
+  if (status.status === 'interrupted') {
+    showVpnInterruptedNotification();
+  }
   broadcastToWindows(VPN_IPC_CHANNELS.statusChanged, status);
 }
 
+/** Core logs every error with the VPN tag before reporting it, so it is not logged again here. */
 function reportVpnError(error: VpnError) {
-  logger.error({ msg: '[VPN] Error', code: error.code, error });
   addVpnIssue(error);
   setVpnTrayError(true);
 }
