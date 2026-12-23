@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 const path = require('path');
-const { logger } = require('@internxt/drive-desktop-core/build/backend');
+const { logger, createVpnRendererApi } = require('@internxt/drive-desktop-core/build/backend');
 
 contextBridge.exposeInMainWorld('electron', {
   getConfigKey(key) {
@@ -323,6 +323,14 @@ contextBridge.exposeInMainWorld('electron', {
       return () => ipcRenderer.removeListener(eventName, callbackWrapper);
     }
   },
+  vpn: createVpnRendererApi({
+    invoke: (channel, ...args) => ipcRenderer.invoke(channel, ...args),
+    on: (channel, listener) => {
+      const callbackWrapper = (_, payload) => listener(payload);
+      ipcRenderer.on(channel, callbackWrapper);
+      return () => ipcRenderer.removeListener(channel, callbackWrapper);
+    },
+  }),
   antivirus: {
     /**
      * Check if antivirus feature is available for the current user

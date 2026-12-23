@@ -15,6 +15,7 @@ import { installFileManagerExtension } from '../../backend/features/file-manager
 import { setupMainI18n } from '../../apps/main/localize/i18n.service';
 import { getLanguage } from '../../apps/main/config/language';
 import { checkClientCompatibility } from '../../backend/features/client-compatibility';
+import { recoverVpnSystemProxyOnStartup } from '../../backend/features/vpn';
 
 export function registerAppReadyFlow() {
   app
@@ -25,6 +26,7 @@ export function registerAppReadyFlow() {
        * Checked before anything else starts so an unsupported version never fires up sync, backups or any request.
        */
       await checkClientCompatibility();
+      await recoverVpnSystemProxyOnStartup();
 
       /**
        * v.2.5.1

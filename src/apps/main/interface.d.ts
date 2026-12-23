@@ -123,6 +123,7 @@ export interface IElectronAPI {
     getDiskSpace: () => Promise<number>;
   };
   mailBridge: import('@internxt/drive-desktop-core/build/frontend/features/mail-bridge/mail-bridge-api.types').MailBridgeApi;
+  vpn: import('@internxt/drive-desktop-core/build/backend').VpnRendererApi;
 
   antivirus: {
     isAvailable: () => Promise<boolean>;
