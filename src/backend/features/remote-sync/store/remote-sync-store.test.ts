@@ -1,6 +1,6 @@
 import eventBus from '../../../../apps/main/event-bus';
 import { calls, partialSpyOn } from 'tests/vitest/utils.helper';
-import { getRemoteSyncStatus, resetRemoteSync, setRemoteSyncStatus } from './remote-sync-store';
+import { getRemoteSyncSession, getRemoteSyncStatus, resetRemoteSync, setRemoteSyncStatus } from './remote-sync-store';
 
 describe('remote-sync-store', () => {
   const emitMock = partialSpyOn(eventBus, 'emit');
@@ -45,5 +45,14 @@ describe('remote-sync-store', () => {
     // Then
     expect(getRemoteSyncStatus()).toBe('IDLE');
     calls(emitMock).toStrictEqual([['REMOTE_SYNC_STATUS_CHANGED', 'IDLE']]);
+  });
+
+  it('should start a new session on every reset', () => {
+    // Given
+    const session = getRemoteSyncSession();
+    // When
+    resetRemoteSync();
+    // Then
+    expect(getRemoteSyncSession()).toBe(session + 1);
   });
 });

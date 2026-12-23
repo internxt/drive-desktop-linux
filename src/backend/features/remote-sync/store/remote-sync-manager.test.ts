@@ -85,4 +85,47 @@ describe('remote-sync-manager', () => {
     calls(syncRemoteFoldersMock).toHaveLength(1);
     calls(syncRemoteFilesMock).toHaveLength(1);
   });
+
+  describe('when the user logs out during a sync', () => {
+    let pendingFolderSyncs: Array<() => void>;
+    const releaseFolders = () => pendingFolderSyncs.forEach((release) => release());
+
+    beforeEach(() => {
+      pendingFolderSyncs = [];
+      syncRemoteFoldersMock.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            pendingFolderSyncs.push(() => resolve({ data: { totalSynced: 0 } }));
+          }),
+      );
+    });
+
+    it('should not overwrite the reset status or sync the files', async () => {
+      // Given
+      const sync = syncRemoteChanges(props);
+      await vi.waitFor(() => calls(syncRemoteFoldersMock).toHaveLength(1));
+      // When
+      resetRemoteSync();
+      releaseFolders();
+      await sync;
+      // Then
+      expect(getRemoteSyncStatus()).toBe('IDLE');
+      calls(syncRemoteFilesMock).toHaveLength(0);
+    });
+
+    it('should start a new sync instead of waiting for the previous session one', async () => {
+      // Given
+      const previousSync = syncRemoteChanges(props);
+      await vi.waitFor(() => calls(syncRemoteFoldersMock).toHaveLength(1));
+      resetRemoteSync();
+      // When
+      const nextSync = syncRemoteChanges(props);
+      await vi.waitFor(() => calls(syncRemoteFoldersMock).toHaveLength(2));
+      releaseFolders();
+      await Promise.all([previousSync, nextSync]);
+      // Then
+      calls(syncRemoteFilesMock).toHaveLength(1);
+      expect(getRemoteSyncStatus()).toBe('SYNCED');
+    });
+  });
 });
