@@ -13,7 +13,7 @@ describe('sync-remote-files', () => {
   const errorHandler = { handleSyncError: vi.fn() } as unknown as RemoteSyncErrorHandler;
 
   const defaultProps = {
-    syncConfig: { retry: 1, maxRetries: 2 },
+    syncConfig: { maxRetries: 2 },
     fileCheckPoint: undefined as Date | undefined,
     limit: 10,
     errorHandler,

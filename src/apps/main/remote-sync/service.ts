@@ -2,10 +2,9 @@ import { debounce } from 'lodash';
 import eventBus from '../event-bus';
 import { DriveFilesCollection } from '../database/collections/DriveFileCollection';
 import { DriveFoldersCollection } from '../database/collections/DriveFolderCollection';
-import { RemoteSyncManager } from './RemoteSyncManager';
 import { broadcastToWindows } from '../windows';
-import { isInitialSyncReady, setInitialSyncState } from './InitialSyncReady';
 import { RemoteSyncErrorHandler } from './RemoteSyncErrorHandler/RemoteSyncErrorHandler';
+import { syncRemoteChanges } from '../../../backend/features/remote-sync';
 
 const SYNC_DEBOUNCE_DELAY = 3_000;
 const DEFAULT_FETCH_LIMIT = 500;
@@ -14,25 +13,7 @@ const driveFilesCollection = new DriveFilesCollection();
 const driveFoldersCollection = new DriveFoldersCollection();
 const errorHandler = new RemoteSyncErrorHandler();
 
-export const remoteSyncManager = new RemoteSyncManager(
-  {
-    files: driveFilesCollection,
-    folders: driveFoldersCollection,
-  },
-  {
-    fetchFilesLimitPerRequest: DEFAULT_FETCH_LIMIT,
-    fetchFoldersLimitPerRequest: DEFAULT_FETCH_LIMIT,
-    syncFiles: true,
-    syncFolders: true,
-  },
-  errorHandler,
-);
-
-remoteSyncManager.onStatusChange(async (newStatus) => {
-  if (!isInitialSyncReady() && newStatus === 'SYNCED') {
-    setInitialSyncState('READY');
-    eventBus.emit('INITIAL_SYNC_READY');
-  }
+eventBus.on('REMOTE_SYNC_STATUS_CHANGED', (newStatus) => {
   broadcastToWindows('remote-sync-status-change', newStatus);
 });
 
@@ -52,7 +33,11 @@ export async function getUpdatedRemoteItems() {
 }
 
 export async function startRemoteSync(): Promise<void> {
-  await remoteSyncManager.startRemoteSync();
+  await syncRemoteChanges({
+    db: { files: driveFilesCollection, folders: driveFoldersCollection },
+    limit: DEFAULT_FETCH_LIMIT,
+    errorHandler,
+  });
 }
 
 const debouncedSynchronization = debounce(async () => {
