@@ -5,6 +5,7 @@ import { scheduleDailyScan, clearDailyScan } from './scanCronJob';
 import configStore from '../config';
 import eventBus from '../event-bus';
 import { UserAvailableProducts } from '@internxt/drive-desktop-core/build/backend';
+import { isAntivirusEnabled } from '../../../backend/features/antivirus';
 
 /**
  * Manages the initialization, shutdown, and lifecycle
@@ -32,6 +33,11 @@ export class AntivirusManager {
    * Check if antivirus feature is available for the current user
    */
   private isAntivirusAvailable(): boolean {
+    if (!isAntivirusEnabled()) {
+      logger.debug({ tag: 'ANTIVIRUS', msg: '[ANTIVIRUS_MANAGER] Antivirus is disabled when running from source' });
+      return false;
+    }
+
     const availableUserProducts = configStore.get('availableUserProducts');
     logger.debug({
       tag: 'ANTIVIRUS',

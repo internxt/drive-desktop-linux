@@ -5,6 +5,7 @@ import configStore from '../config';
 import clamAVServer from './ClamAVDaemon';
 import * as FreshclamUpdaterModule from './FreshclamUpdater';
 import eventBus from '../event-bus';
+import * as antivirusFeature from '../../../backend/features/antivirus';
 
 vi.mock('./ClamAVDaemon');
 vi.mock('../event-bus', () => ({
@@ -21,6 +22,7 @@ const stopClamdServerMock = partialSpyOn(clamAVServer, 'stopClamdServer');
 const waitForClamdMock = partialSpyOn(clamAVServer, 'waitForClamd');
 const runFreshclamMock = partialSpyOn(FreshclamUpdaterModule, 'runFreshclam');
 const eventBusOnMock = partialSpyOn(eventBus, 'on');
+const isAntivirusEnabledMock = partialSpyOn(antivirusFeature, 'isAntivirusEnabled');
 
 function getInstance(): AntivirusManager {
   (AntivirusManager as unknown as { instance: undefined }).instance = undefined;
@@ -38,6 +40,7 @@ function withAntivirusAvailable(available: boolean) {
 
 describe('AntivirusManager', () => {
   beforeEach(() => {
+    isAntivirusEnabledMock.mockReturnValue(true);
     startClamdServerMock.mockResolvedValue(undefined);
     waitForClamdMock.mockResolvedValue(undefined);
     runFreshclamMock.mockResolvedValue(undefined);
@@ -145,6 +148,17 @@ describe('AntivirusManager', () => {
       await getInstance().initialize();
 
       expect(checkClamdAvailabilityMock).not.toHaveBeenCalled();
+    });
+
+    it('skips initialization when antivirus is disabled for this build', async () => {
+      // Given
+      withAntivirusAvailable(true);
+      isAntivirusEnabledMock.mockReturnValue(false);
+      // When
+      await getInstance().initialize();
+      // Then
+      expect(checkClamdAvailabilityMock).not.toHaveBeenCalled();
+      expect(startClamdServerMock).not.toHaveBeenCalled();
     });
 
     it('schedules daily scan when ClamAV is already running and background scan is enabled', async () => {
