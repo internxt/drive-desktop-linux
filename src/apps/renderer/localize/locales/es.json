@@ -377,7 +377,8 @@
     "tabs": {
       "sync": "Sincronización",
       "backups": "Copias de seguridad",
-      "general": "General"
+      "general": "General",
+      "vpn": "VPN"
     },
     "no-issues": "No se han encontrado errores",
     "actions": {
@@ -407,6 +408,11 @@
       "cannot-access-base-directory": "No hemos podido acceder a su carpeta local",
       "cannot-access-tmp-directory": "No hemos podido acceder a su carpeta local",
       "unknown": "Error desconocido al intentar sincronizar sus archivos"
+    },
+    "vpn": {
+      "unauthorized": "Tu sesión ha caducado. Vuelve a iniciar sesión para usar la VPN.",
+      "connection-failed": "No se pudo conectar a la VPN.",
+      "system-proxy-failed": "No se pudo cambiar la configuración del proxy del sistema."
     }
   },
   "common": {

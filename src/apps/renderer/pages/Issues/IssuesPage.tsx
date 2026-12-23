@@ -6,17 +6,27 @@ import useGeneralIssues from '../../hooks/GeneralIssues';
 import useVirtualDriveIssues from '../../hooks/ProcessIssues';
 import IssuesAccordions from './IssuesAccordions';
 import { IssuesTabs } from './IssuesTabs';
-import { Section } from './Section';
+import { isIssuesSection, Section } from './Section';
+import { useVpnIssues } from '../../features/vpn/hooks/use-vpn-issues';
+
+/** A window opened for one feature, like the VPN view's View issues, names the tab to show. */
+function getRequestedSection() {
+  const section = new URL(globalThis.window.location.href).searchParams.get('section');
+  return isIssuesSection(section) ? section : undefined;
+}
 
 export default function IssuesPage() {
   const { translate } = useTranslationContext();
   const virtualDriveIssues = useVirtualDriveIssues();
   const { generalIssues } = useGeneralIssues();
   const { backupErrors } = useBackupErrors();
+  const vpnIssues = useVpnIssues();
+  const [requestedSection] = useState(getRequestedSection);
 
-  const [activeSection, setActiveSection] = useState<Section>('virtualDrive');
+  const [activeSection, setActiveSection] = useState<Section>(requestedSection ?? 'virtualDrive');
 
   useEffect(() => {
+    if (requestedSection) return;
     if (generalIssues.length) {
       setActiveSection('app');
       return;
@@ -32,7 +42,7 @@ export default function IssuesPage() {
     }
 
     setActiveSection('app');
-  }, [virtualDriveIssues, generalIssues, backupErrors]);
+  }, [virtualDriveIssues, generalIssues, backupErrors, requestedSection]);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden">
@@ -48,6 +58,7 @@ export default function IssuesPage() {
           app: generalIssues,
           virtualDrive: virtualDriveIssues,
           backups: backupErrors,
+          vpn: vpnIssues,
         }}
       />
     </div>

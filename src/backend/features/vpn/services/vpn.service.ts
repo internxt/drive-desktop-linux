@@ -12,6 +12,7 @@ import configStore from '../../../../apps/main/config';
 import { getCredentials } from '../../../../apps/main/auth/get-credentials';
 import { broadcastToWindows } from '../../../../apps/main/windows';
 import { setVpnTrayError } from '../../../../apps/main/tray/tray-setup';
+import { addVpnIssue, clearVpnIssues } from '../issues/vpn-issues';
 import { getVpnConfig } from '../config/get-vpn-config';
 import { vpnProxyState, vpnSavedProxySettings } from '../config/vpn-stores';
 import { createLinuxSystemProxy } from './system-proxy/create-linux-system-proxy';
@@ -48,6 +49,7 @@ export async function stopVpnService() {
   service = undefined;
   await current?.disconnect();
   setVpnTrayError(false);
+  clearVpnIssues();
 }
 
 export async function recoverVpnSystemProxyOnStartup() {
@@ -71,5 +73,6 @@ function onVpnStatusChanged(status: VpnStatus) {
 
 function reportVpnError(error: VpnError) {
   logger.error({ msg: '[VPN] Error', code: error.code, error });
+  addVpnIssue(error);
   setVpnTrayError(true);
 }

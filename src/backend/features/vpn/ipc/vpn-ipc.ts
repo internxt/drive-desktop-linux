@@ -1,8 +1,9 @@
 import { ipcMain } from 'electron';
 import { createVpnIpcHandlers } from '@internxt/drive-desktop-core/build/backend';
 import { getVpnService } from '../services/vpn.service';
+import { getVpnIssues } from '../issues/vpn-issues';
 
-const handlers = createVpnIpcHandlers({ getService: getVpnService });
+const handlers = { ...createVpnIpcHandlers({ getService: getVpnService }), 'vpn:get-issues': getVpnIssues };
 
 export function setupVpnIpc() {
   clearVpnIpc();

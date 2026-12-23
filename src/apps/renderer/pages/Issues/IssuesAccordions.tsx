@@ -6,6 +6,8 @@ import { GeneralIssuesByErrorAccordion } from './GeneralIssuesByErrorAccordion';
 import { NoIssues } from './NoIssues';
 import { Section } from './Section';
 import { SyncIssuesByError } from './SyncIssuesByError';
+import type { VpnIssue } from '../../../../backend/features/vpn/vpn.types';
+import { VpnIssuesList } from '../../features/vpn/components/vpn-issues-list';
 
 type IssuesAccordionsProps = {
   selectedTab: Section;
@@ -13,6 +15,7 @@ type IssuesAccordionsProps = {
     app: AppIssue[];
     virtualDrive: VirtualDriveIssue[];
     backups: BackupErrorRecord[];
+    vpn: VpnIssue[];
   };
 };
 
@@ -23,6 +26,7 @@ export default function IssuesAccordions({ selectedTab, issues }: IssuesAccordio
       {selectedTab === 'virtualDrive' && <SyncIssuesByError issues={issues.virtualDrive} />}
       {selectedTab === 'app' && <GeneralIssuesByErrorAccordion issues={issues.app} />}
       {selectedTab === 'backups' && <BackupsIssues errors={issues.backups} />}
+      {selectedTab === 'vpn' && <VpnIssuesList issues={issues.vpn} />}
     </ul>
   );
 }

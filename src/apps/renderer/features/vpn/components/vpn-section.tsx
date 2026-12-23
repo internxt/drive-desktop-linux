@@ -13,7 +13,7 @@ export function VpnSection({ availableProducts }: Readonly<{ availableProducts?:
         useTranslationContext={useCoreTranslation}
         onUpgradePlan={openPlans}
         onComparePlans={openPlans}
-        onViewIssues={() => globalThis.window.electron.openProcessIssuesWindow()}
+        onViewIssues={() => globalThis.window.electron.openProcessIssuesWindow('vpn')}
         onContactSupport={() => void globalThis.window.electron.openUrl('https://help.internxt.com')}
       />
     </div>

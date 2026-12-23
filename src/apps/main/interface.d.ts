@@ -91,7 +91,7 @@ export interface IElectronAPI {
 
   openVirtualDriveFolder(): Promise<void>;
 
-  openProcessIssuesWindow(): void;
+  openProcessIssuesWindow(section?: 'virtualDrive' | 'app' | 'backups' | 'vpn'): void;
 
   openLogs(): void;
 
@@ -126,6 +126,10 @@ export interface IElectronAPI {
   };
   mailBridge: import('@internxt/drive-desktop-core/build/frontend/features/mail-bridge/mail-bridge-api.types').MailBridgeApi;
   vpn: import('@internxt/drive-desktop-core/build/backend').VpnRendererApi;
+  getVpnIssues: () => Promise<import('../../backend/features/vpn/vpn.types').VpnIssue[]>;
+  onVpnIssuesChanged: (
+    callback: (issues: import('../../backend/features/vpn/vpn.types').VpnIssue[]) => void,
+  ) => () => void;
 
   antivirus: {
     isAvailable: () => Promise<boolean>;

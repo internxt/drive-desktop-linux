@@ -80,8 +80,8 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.on(eventName, callback);
     return () => ipcRenderer.removeListener(eventName, callback);
   },
-  openProcessIssuesWindow() {
-    return ipcRenderer.send('open-process-issues-window');
+  openProcessIssuesWindow(section) {
+    return ipcRenderer.send('open-process-issues-window', section);
   },
   openLogs() {
     return ipcRenderer.send('open-logs');
@@ -331,6 +331,13 @@ contextBridge.exposeInMainWorld('electron', {
       return () => ipcRenderer.removeListener(channel, callbackWrapper);
     },
   }),
+  getVpnIssues: () => ipcRenderer.invoke('vpn:get-issues'),
+  onVpnIssuesChanged(callback) {
+    const eventName = 'vpn-issues-changed';
+    const callbackWrapper = (_, issues) => callback(issues);
+    ipcRenderer.on(eventName, callbackWrapper);
+    return () => ipcRenderer.removeListener(eventName, callbackWrapper);
+  },
   antivirus: {
     /**
      * Check if antivirus feature is available for the current user

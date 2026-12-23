@@ -377,7 +377,8 @@
     "tabs": {
       "sync": "Sync",
       "backups": "Backups",
-      "general": "General"
+      "general": "General",
+      "vpn": "VPN"
     },
     "no-issues": "No issues found",
     "actions": {
@@ -407,6 +408,11 @@
       "cannot-access-base-directory": "We could not access your local folder",
       "cannot-access-tmp-directory": "We could not access your  local folder",
       "unknown": "An unknown error ocurred while trying to sync your files"
+    },
+    "vpn": {
+      "unauthorized": "Your session expired. Log in again to use the VPN.",
+      "connection-failed": "Could not connect to the VPN.",
+      "system-proxy-failed": "Could not change the system proxy settings."
     }
   },
   "common": {
