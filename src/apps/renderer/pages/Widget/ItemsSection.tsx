@@ -81,7 +81,7 @@ export function ItemsSection({ numberOfIssues, numberOfIssuesDisplay, onQuitClic
                     <div>
                       <DropdownItem
                         active={active}
-                        onClick={window.electron.openProcessIssuesWindow}
+                        onClick={() => window.electron.openProcessIssuesWindow()}
                         data-automation-id="menuItemIssues">
                         <div className="flex items-center justify-between">
                           <p>{translate('widget.header.dropdown.issues')}</p>
@@ -124,8 +124,20 @@ export function ItemsSection({ numberOfIssues, numberOfIssuesDisplay, onQuitClic
                         active={active}
                         onClick={() => window.electron.openSettingsWindow('MAIL_BRIDGE')}
                         data-automation-id="menuItemMailBridge">
-                        <div className="flex flex-row items-center justify-end gap-4">
-                          <span>{translate('widget.header.dropdown.mailBridge')}</span>
+                        <span>{translate('widget.header.dropdown.mailBridge')}</span>
+                      </DropdownItem>
+                    </div>
+                  )}
+                </Menu.Item>
+                <Menu.Item>
+                  {({ active }) => (
+                    <div>
+                      <DropdownItem
+                        active={active}
+                        onClick={() => window.electron.openSettingsWindow('VPN')}
+                        data-automation-id="menuItemVpn">
+                        <div className="flex flex-row items-center justify-between gap-4">
+                          <span>{translate('widget.header.dropdown.vpn')}</span>
                           <NewBadge label={translate('widget.header.dropdown.new')} />
                         </div>
                       </DropdownItem>

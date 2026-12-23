@@ -63,7 +63,9 @@ declare interface Window {
 
     openLogs(): void;
 
-    openSettingsWindow(section?: 'BACKUPS' | 'GENERAL' | 'ACCOUNT' | 'ANTIVIRUS' | 'CLEANER' | 'MAIL_BRIDGE'): void;
+    openSettingsWindow(
+      section?: 'BACKUPS' | 'GENERAL' | 'ACCOUNT' | 'ANTIVIRUS' | 'CLEANER' | 'MAIL_BRIDGE' | 'VPN',
+    ): void;
 
     settingsWindowResized(payload: { width: number; height: number }): void;
 

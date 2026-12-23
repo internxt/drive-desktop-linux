@@ -16,6 +16,7 @@ import { CleanerSection } from './Cleaner/cleaner-section';
 import { CleanerProvider } from '../../context/CleanerContext';
 
 import { MailBridgeSection } from '../../features/mail-bridge/components/mail-bridge-section';
+import { VpnSection } from '../../features/vpn/components/vpn-section';
 import { useUserAvailableProducts } from '../../hooks/useUserAvailableProducts/useUserAvailableProducts';
 
 const SHOW_ANTIVIRUS_TOOL = true;
@@ -73,7 +74,7 @@ export default function Settings() {
                   <WindowTopBar title="Internxt" className="bg-surface dark:bg-gray-5" />
                   <Header active={activeSection} onClick={setActiveSection} />
                   <div
-                    className={`flex min-w-0 overflow-y-auto bg-gray-1 ${activeSection === 'MAIL_BRIDGE' ? 'p-0' : 'p-5'}`}
+                    className={`flex min-w-0 overflow-y-auto bg-gray-1 ${activeSection === 'MAIL_BRIDGE' || activeSection === 'VPN' ? 'p-0' : 'p-5'}`}
                     style={{ minHeight: 460, height: 460 }}>
                     <GeneralSection active={activeSection === 'GENERAL'} data-automation-id="itemSettingsGeneral" />
                     <AccountSection active={activeSection === 'ACCOUNT'} data-automation-id="itemSettingsAccount" />
@@ -91,6 +92,7 @@ export default function Settings() {
                       />
                     )}
                     {activeSection === 'MAIL_BRIDGE' && <MailBridgeSection availableProducts={availableProducts} />}
+                    {activeSection === 'VPN' && <VpnSection availableProducts={availableProducts} />}
                     <CleanerSection active={activeSection === 'CLEANER'} data-automation-id="itemSettingsCleaner" />
                   </div>
                 </div>

@@ -63,7 +63,8 @@
         "cleaner": "Cleaner",
         "new": "New",
         "sync": "Sync",
-        "mailBridge": "Mail Bridge"
+        "mailBridge": "Mail Bridge",
+        "vpn": "VPN"
       }
     },
     "body": {
@@ -132,7 +133,8 @@
         "BACKUPS": "Backups",
         "ANTIVIRUS": "Antivirus",
         "CLEANER": "Cleaner",
-        "MAIL_BRIDGE": "Mail Bridge"
+        "MAIL_BRIDGE": "Mail Bridge",
+        "VPN": "VPN"
       }
     },
     "general": {
@@ -578,6 +580,50 @@
         "cancel": "Cancel",
         "save": "Save changes"
       }
+    }
+  },
+  "vpn": {
+    "lockedView": {
+      "title": "The VPN is not included in your plan",
+      "description": "The VPN sends your traffic through Internxt servers, so websites see an Internxt IP address instead of yours. Your current plan does not include it yet.",
+      "features": {
+        "hideIp": {
+          "title": "Hide your IP",
+          "description": "Websites see an Internxt address."
+        },
+        "chooseCountry": {
+          "title": "Choose a country",
+          "description": "Browse from another location."
+        },
+        "noExtraApp": {
+          "title": "No extra app",
+          "description": "Connect from Internxt Drive."
+        }
+      },
+      "upgradePlan": "Upgrade plan",
+      "comparePlans": "Compare plans"
+    },
+    "locationPicker": {
+      "title": "Location"
+    },
+    "disconnectedView": {
+      "title": "The VPN is off",
+      "description": "Send your device’s traffic through Internxt servers to hide your IP address and browse from another country.",
+      "connect": "Connect",
+      "connecting": "Connecting…"
+    },
+    "connectedView": {
+      "title": "Connected to {{country}}",
+      "disconnect": "Disconnect",
+      "ipAddress": "IP address",
+      "timeConnected": "Time connected"
+    },
+    "interruptedView": {
+      "title": "The VPN disconnected unexpectedly",
+      "description": "Your connection is no longer protected. Connect again.",
+      "retry": "Try again",
+      "viewIssues": "View issues",
+      "contactSupport": "Contact support"
     }
   }
 }

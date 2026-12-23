@@ -1,8 +1,6 @@
 import type { UserAvailableProducts } from '@internxt/drive-desktop-core/build/backend/features/payments/payments.types';
 import { MailBridgeModule } from '@internxt/drive-desktop-core/build/frontend';
-import type { LocalContextProps } from '@internxt/drive-desktop-core/build/frontend/frontend.types';
-import { useTranslation } from 'react-i18next';
-import { useTranslationContext } from '../../../context/LocalContext';
+import { useCoreTranslation } from '../../../hooks/core-translation/use-core-translation';
 
 type Props = { availableProducts?: UserAvailableProducts };
 
@@ -26,7 +24,7 @@ export function MailBridgeSection({ availableProducts }: Readonly<Props>) {
       <MailBridgeModule.MailBridgeView
         availableProducts={availableProducts}
         accountEmail={mailAccountEmail}
-        useTranslationContext={useMailBridgeTranslation}
+        useTranslationContext={useCoreTranslation}
         onUpgradePlan={openPlans}
         onComparePlans={openPlans}
         viewModel={viewModel}
@@ -51,13 +49,4 @@ function openPlans() {
 
 function openMail() {
   void globalThis.window.electron.openUrl('https://mail.internxt.com');
-}
-
-function useMailBridgeTranslation(): LocalContextProps {
-  const { language } = useTranslationContext();
-  const { t } = useTranslation();
-  return {
-    language: language === 'es' || language === 'fr' || language === 'de' ? language : 'en',
-    translate: (path, args) => String(t(path, { ...args })),
-  };
 }

@@ -1,4 +1,4 @@
-import { At, Gear, Icon, Shield, Sparkle, Envelope } from '@phosphor-icons/react';
+import { At, Gear, Icon, Shield, Sparkle, Envelope, Globe } from '@phosphor-icons/react';
 import { motion } from 'framer-motion';
 
 import { useTranslationContext } from '../../context/LocalContext';
@@ -7,11 +7,13 @@ import { Section, sectionValues } from './Utils/section.types';
 
 function Item({
   Icon,
+  iconSize = 28,
   title,
   onClick,
   isActive,
 }: {
   Icon: Icon;
+  iconSize?: number;
   title: string;
   onClick: () => void;
   isActive: boolean;
@@ -23,7 +25,7 @@ function Item({
       className={`relative flex w-20 cursor-pointer flex-col items-center rounded-lg px-1 py-1.5 transition-colors duration-100 ease-in-out outline-none ${
         isActive ? 'text-gray-100' : 'text-gray-50 hover:text-gray-60 active:text-gray-80'
       }`}>
-      <Icon size={28} />
+      <Icon size={iconSize} />
       <p className="text-xs font-medium whitespace-nowrap capitalize">{title.toLowerCase()}</p>
     </button>
   );
@@ -34,6 +36,7 @@ export default function Header({ onClick, active }: { onClick: (active: Section)
   const sections: {
     label: Section;
     icon: Icon;
+    iconSize?: number;
   }[] = [
     { label: 'GENERAL', icon: Gear },
     { label: 'ACCOUNT', icon: At },
@@ -41,6 +44,7 @@ export default function Header({ onClick, active }: { onClick: (active: Section)
     { label: 'ANTIVIRUS', icon: Shield },
     { label: 'CLEANER', icon: Sparkle },
     { label: 'MAIL_BRIDGE', icon: Envelope },
+    { label: 'VPN', icon: Globe, iconSize: 32 },
   ];
 
   const animationVariants: Record<Section, { left: string }> = sectionValues.reduce(
@@ -66,6 +70,7 @@ export default function Header({ onClick, active }: { onClick: (active: Section)
           <Item
             key={section.label}
             Icon={section.icon}
+            iconSize={section.iconSize}
             title={translate(`settings.header.section.${section.label}`)}
             onClick={() => onClick(section.label)}
             isActive={active === section.label}
