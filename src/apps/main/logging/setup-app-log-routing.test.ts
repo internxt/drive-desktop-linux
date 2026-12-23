@@ -27,6 +27,34 @@ describe('setup-app-log-routing', () => {
       expect(result).toBe('/tmp/internxt-logs/drive-antivirus.log');
     });
 
+    it('should route vpn debug logs to the vpn file', () => {
+      // When
+      const result = resolveAppLogFilePath({
+        logsPath,
+        message: {
+          level: 'debug',
+          data: [createSerializedLogMessage({ header: '  - b - vpn ', msg: 'Forwarder started' })],
+        },
+      });
+
+      // Then
+      expect(result).toBe('/tmp/internxt-logs/vpn.log');
+    });
+
+    it('should keep vpn errors written with the info level in the important file', () => {
+      // When
+      const result = resolveAppLogFilePath({
+        logsPath,
+        message: {
+          level: 'info',
+          data: [createSerializedLogMessage({ header: 'E - b - vpn ', msg: 'Could not connect to the VPN' })],
+        },
+      });
+
+      // Then
+      expect(result).toBe('/tmp/internxt-logs/drive-important.log');
+    });
+
     it('should keep important logs in the important file even for antivirus entries', () => {
       // When
       const result = resolveAppLogFilePath({

@@ -7,7 +7,7 @@ import isDev from '../../../core/isDev/isDev';
 let processIssuesWindow: BrowserWindow | null = null;
 export const getProcessIssuesWindow = () => (processIssuesWindow?.isDestroyed() ? null : processIssuesWindow);
 
-async function openProcessIssuesWindow(section?: string) {
+export async function openProcessIssuesWindow(section?: string) {
   const url = resolveHtmlPath('process-issues', section ? `section=${section}` : undefined);
   if (processIssuesWindow) {
     if (section) void processIssuesWindow.loadURL(url);

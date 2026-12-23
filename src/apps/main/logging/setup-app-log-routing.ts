@@ -28,6 +28,8 @@ type ElectronLogModule = {
 const DEFAULT_LOG_FILE_NAME = 'drive.log';
 const IMPORTANT_LOG_FILE_NAME = 'drive-important.log';
 const ANTIVIRUS_LOG_FILE_NAME = 'drive-antivirus.log';
+const VPN_LOG_FILE_NAME = 'vpn.log';
+const VPN_HEADER_PATTERN = /header:\s'[^']*-\svpn '/;
 const ANTIVIRUS_HEADER_PATTERN = /header:\s'[^']*-\santi'/;
 const ANTIVIRUS_STRUCTURED_HEADER_PATTERN = /-\s*anti\b/i;
 const ANTIVIRUS_MESSAGE_PATTERNS = [
@@ -87,9 +89,18 @@ function isAntivirusLogMessage({ message }: { message?: LogMessage }) {
   );
 }
 
+function isVpnLogMessage({ message }: { message?: LogMessage }) {
+  return message?.data?.some((value) => typeof value === 'string' && VPN_HEADER_PATTERN.test(value)) ?? false;
+}
+
+/** Mirrors core's vpn.log routing, which this function replaces; VPN errors also stay in the important file. */
 export function resolveAppLogFilePath({ logsPath, message }: Props & { message?: LogMessage }) {
   if (message?.level === 'error' || message?.level === 'info') {
     return join(logsPath, IMPORTANT_LOG_FILE_NAME);
+  }
+
+  if (isVpnLogMessage({ message })) {
+    return join(logsPath, VPN_LOG_FILE_NAME);
   }
 
   if (isAntivirusLogMessage({ message })) {

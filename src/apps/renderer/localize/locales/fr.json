@@ -470,6 +470,14 @@
         "loading": "Chargement d'Internxt...",
         "vpnAlert": "VPN : erreur de connexion"
       }
+    },
+    "vpn": {
+      "notification": {
+        "interrupted": {
+          "title": "VPN déconnecté",
+          "body": "Votre trafic ne passe plus par le VPN."
+        }
+      }
     }
   },
   "mailBridge": {
